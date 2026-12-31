@@ -1,0 +1,29 @@
+# Mobius (oneM2M platform) behind nginx. Only nginx is reachable, on 8443 with client certificates.
+name: shadowhunter-cse
+services:
+  mobius:
+    image: nodered/node-red:4.0        # already on this VM, used only for its Node.js 20
+    entrypoint: ["node", "mobius.js", "sqlite"]
+    working_dir: /app
+    user: "1000:1000"
+    restart: unless-stopped
+    logging: { options: { max-size: "5m", max-file: "2" } }
+    environment: { MOBIUS_SQLITE_PATH: /data/mobius.db }
+    volumes: ["./src:/app", "./data:/data"]
+    healthcheck: { disable: true }
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  nginx:
+    image: nginx:stable-alpine-slim
+    restart: unless-stopped
+    logging: { options: { max-size: "5m", max-file: "2" } }
+    depends_on: [mobius]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["192.0.2.10:8443:8443"]
+    volumes:
+      - ./nginx/onem2m-tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./pki:/etc/nginx/pki:ro
+      - ./updates:/srv/updates:ro
+      - /var/log/nginx:/var/log/nginx

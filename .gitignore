@@ -1,0 +1,15 @@
+# secrets never go in this repository
+.env
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+*.srl
+psk
+conf.json
+# build output
+__pycache__/
+*.pyc
+firmware/build*/
+updates_ready/

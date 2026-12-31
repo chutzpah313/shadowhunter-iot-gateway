@@ -1,0 +1,42 @@
+# Lab 7 monitoring stack: Group 9 SHADOWHUNTER (IIB20804)
+# Run on the gateway/server VM from this folder:  docker compose up -d
+# Secrets live in .env (copy .env.example to .env). Never commit .env.
+services:
+  influxdb:
+    image: influxdb:2.7
+    restart: unless-stopped
+    ports: ["127.0.0.1:8086:8086"]          # local only, not exposed to the lab network
+    volumes: ["influx-data:/var/lib/influxdb2"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: secadmin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: grp9
+      DOCKER_INFLUXDB_INIT_BUCKET: security
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d     # SR-11: 30-day retention
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+
+  nodered:
+    image: nodered/node-red:4.0
+    restart: unless-stopped
+    ports: ["1880:1880"]
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN}           # read by the influxdb config node as $(INFLUX_TOKEN)
+    volumes:
+      - nodered-data:/data
+      - ./pki:/pki:ro                         # ca.crt, dashboard.crt, dashboard.key (from Lab 3)
+      - /var/log/nginx:/logs/nginx:ro         # Lab 5 oneM2M access log (onem2m.json)
+    extra_hosts: ["gw.grp9.lab:${GW_IP}"]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    volumes: ["grafana-data:/var/lib/grafana"]
+    environment:
+      GF_SECURITY_ADMIN_USER: secadmin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+volumes: { influx-data: {}, nodered-data: {}, grafana-data: {} }

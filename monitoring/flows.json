@@ -1,0 +1,449 @@
+[
+  {
+    "id": "tab_lab7",
+    "type": "tab",
+    "label": "Lab 7 - SHADOWHUNTER security monitoring",
+    "disabled": false,
+    "info": "Group 9 SHADOWHUNTER. Flows 1-4 + shared nodes from Lab 7 Part C."
+  },
+  {
+    "id": "tls_dash",
+    "type": "tls-config",
+    "name": "dashboard mTLS",
+    "cert": "/pki/dashboard.crt",
+    "key": "/pki/dashboard.key",
+    "ca": "/pki/ca.crt",
+    "certname": "",
+    "keyname": "",
+    "caname": "",
+    "servername": "gw.grp9.lab",
+    "verifyservercert": true,
+    "alpnprotocol": ""
+  },
+  {
+    "id": "broker_gw",
+    "type": "mqtt-broker",
+    "name": "gw.grp9.lab:8883",
+    "broker": "gw.grp9.lab",
+    "port": "8883",
+    "tls": "tls_dash",
+    "clientid": "dashboard",
+    "autoConnect": true,
+    "usetls": true,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "influx_cfg",
+    "type": "influxdb",
+    "hostname": "influxdb",
+    "port": "8086",
+    "protocol": "http",
+    "database": "",
+    "name": "InfluxDB v2 security",
+    "usetls": false,
+    "tls": "",
+    "influxdbVersion": "2.0",
+    "url": "http://influxdb:8086",
+    "rejectUnauthorized": true
+  },
+  {
+    "id": "f1_in",
+    "type": "mqtt in",
+    "name": "secmon events",
+    "topic": "secmon/+/events",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "broker_gw",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 80,
+    "wires": [
+      [
+        "f1_norm"
+      ]
+    ],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f1_norm",
+    "type": "function",
+    "name": "normalise-gw",
+    "outputs": 1,
+    "x": 380,
+    "y": 80,
+    "wires": [
+      [
+        "sh_toinflux",
+        "sh_brute"
+      ]
+    ],
+    "func": "const e = msg.payload;\nmsg.event = { type: e.type, source: e.src || e.host,\n  identity: e.id || \"none\", detail: e.raw };\nreturn msg;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f2_tail",
+    "type": "tail",
+    "name": "nginx onem2m.json",
+    "filetype": "text",
+    "split": "[\\r]{0,1}\\n",
+    "filename": "/logs/nginx/onem2m.json",
+    "inputs": 0,
+    "x": 160,
+    "y": 160,
+    "wires": [
+      [
+        "f2_cls"
+      ]
+    ],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f2_cls",
+    "type": "function",
+    "name": "classify-cse",
+    "outputs": 1,
+    "x": 380,
+    "y": 160,
+    "wires": [
+      [
+        "sh_toinflux",
+        "sh_brute"
+      ]
+    ],
+    "func": "let e;\ntry { e = JSON.parse(msg.payload); } catch (err) { return null; }\nlet type = null;\nif (e.status == 400 && !e.cn) type = \"tls_no_client_cert\";\nelse if (e.status == 403 && !e.rsc) type = \"cse_origin_mismatch\";   // nginx binding check\nelse if (e.rsc == \"4103\") type = \"cse_denied\";                       // ACP denied\nelse if (e.method == \"DELETE\") type = \"cse_delete\";\nelse if (e.method == \"PUT\" && /acp/i.test(e.uri)) type = \"cse_acp_change\";\nif (!type) return null;\nmsg.event = { type, source: e.src, identity: e.cn || \"none\",\n  detail: `${e.origin} ${e.method} ${e.uri} -> ${e.status}/${e.rsc}` };\nreturn msg;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f3_http",
+    "type": "http in",
+    "name": "POST /onem2m/notify",
+    "url": "/onem2m/notify",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 170,
+    "y": 240,
+    "wires": [
+      [
+        "f3_acp"
+      ]
+    ],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f3_acp",
+    "type": "function",
+    "name": "acp-watch",
+    "outputs": 2,
+    "x": 380,
+    "y": 240,
+    "wires": [
+      [
+        "f3_resp"
+      ],
+      [
+        "sh_alertout"
+      ]
+    ],
+    "func": "msg.headers = { \"X-M2M-RSC\": \"2000\" };\nconst sgn = msg.payload && msg.payload[\"m2m:sgn\"];\nif (!sgn || sgn.vrq) { return [msg, null]; }   // verification request\nconst alert = { payload: \"\", alert: { severity: \"critical\", rule: \"acp-changed\",\n  source: sgn.sur, detail: \"net=\" + (sgn.nev && sgn.nev.net) } };\nreturn [msg, alert];   // output 1: http response, output 2: alerts",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f3_resp",
+    "type": "http response",
+    "name": "200",
+    "statusCode": "200",
+    "headers": {},
+    "x": 580,
+    "y": 220,
+    "wires": [],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f4_in",
+    "type": "mqtt in",
+    "name": "telemetry",
+    "topic": "campus/+/telemetry",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "broker_gw",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 320,
+    "wires": [
+      [
+        "f4_count",
+        "f4_tel"
+      ]
+    ],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f4_tick",
+    "type": "inject",
+    "name": "tick 60 s",
+    "props": [
+      {
+        "p": "topic",
+        "vt": "str",
+        "v": "tick"
+      }
+    ],
+    "topic": "tick",
+    "repeat": "60",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "x": 150,
+    "y": 380,
+    "wires": [
+      [
+        "f4_count"
+      ]
+    ],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f4_count",
+    "type": "function",
+    "name": "count",
+    "outputs": 2,
+    "x": 330,
+    "y": 340,
+    "wires": [
+      [
+        "f4_z",
+        "f4_rate"
+      ],
+      [
+        "sh_alertout"
+      ]
+    ],
+    "func": "if (msg.topic === \"tick\") {\n  const counts = context.get(\"counts\") || {};\n  const known = context.get(\"known\") || [];\n  context.set(\"counts\", {});\n  return [known.map(d => ({ payload: { device: d, rate: counts[d] || 0 } })), null];\n}\nconst d = msg.topic.split(\"/\")[1];\nconst counts = context.get(\"counts\") || {};\ncounts[d] = (counts[d] || 0) + 1;\ncontext.set(\"counts\", counts);\nconst known = context.get(\"known\") || [];\nif (!known.includes(d)) { known.push(d); context.set(\"known\", known); }\nlet p = msg.payload;\nif (typeof p === \"string\") { try { p = JSON.parse(p); } catch (e) { return null; } }\n// SHADOWHUNTER payloads may use temp or temperature\nconst t = typeof p.temp === \"number\" ? p.temp : p.temperature;\nif (typeof t === \"number\" && (t < -10 || t > 60)) {\n  return [null, { alert: { severity: \"high\", rule: \"implausible-value\",\n    source: d, detail: \"temp=\" + t } }];\n}\nreturn null;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f4_z",
+    "type": "function",
+    "name": "zscore (Welford)",
+    "outputs": 1,
+    "x": 560,
+    "y": 320,
+    "wires": [
+      [
+        "sh_alertout"
+      ]
+    ],
+    "func": "// Per-device running mean/variance of messages per minute (Welford). Alert when |z| >= 3\n// after a 5-minute warm-up. Alert once per anomaly episode, not every minute.\n// Anomalous samples are not added to the baseline.\nconst { device, rate } = msg.payload;\nconst s = context.get(device) || { n: 0, mean: 0, m2: 0, alerting: false };\nconst WARMUP = 5, Z = 3;\nif (s.n >= WARMUP) {\n  const sd = Math.sqrt(s.m2 / (s.n - 1)) || 1;\n  const z = (rate - s.mean) / sd;\n  if (Math.abs(z) >= Z) {\n    const first = !s.alerting;\n    s.alerting = true;\n    context.set(device, s);\n    if (!first) return null;\n    return { alert: { severity: \"high\", rule: \"rate-anomaly\", source: device,\n      detail: `rate=${rate}/min mean=${s.mean.toFixed(1)} z=${z.toFixed(1)}` } };\n  }\n}\ns.alerting = false;\ns.n += 1;\nconst delta = rate - s.mean;\ns.mean += delta / s.n;\ns.m2 += delta * (rate - s.mean);\ncontext.set(device, s);\nreturn null;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "f4_rate",
+    "type": "function",
+    "name": "to-rates",
+    "outputs": 1,
+    "x": 560,
+    "y": 380,
+    "wires": [
+      [
+        "sh_influx_rates"
+      ]
+    ],
+    "func": "// Part D step 3: message rate per device panel\nmsg.measurement = \"rates\";\nmsg.payload = [{ rate: msg.payload.rate }, { device: msg.payload.device }];\nreturn msg;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sh_influx_rates",
+    "type": "influxdb out",
+    "influxdb": "influx_cfg",
+    "name": "influx rates",
+    "measurement": "",
+    "precision": "",
+    "retentionPolicy": "",
+    "database": "",
+    "retentionPolicyV18Flux": "",
+    "org": "grp9",
+    "bucket": "security",
+    "x": 780,
+    "y": 380,
+    "wires": [],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "sh_toinflux",
+    "type": "function",
+    "name": "to-influx",
+    "outputs": 1,
+    "x": 620,
+    "y": 100,
+    "wires": [
+      [
+        "sh_influx_ev"
+      ]
+    ],
+    "func": "const ev = msg.event;\nmsg.measurement = \"secevents\";\nmsg.payload = [{ count: 1, detail: ev.detail },\n  { type: ev.type, source: String(ev.source), identity: ev.identity }];\nreturn msg;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sh_influx_ev",
+    "type": "influxdb out",
+    "influxdb": "influx_cfg",
+    "name": "influx secevents",
+    "measurement": "",
+    "precision": "",
+    "retentionPolicy": "",
+    "database": "",
+    "retentionPolicyV18Flux": "",
+    "org": "grp9",
+    "bucket": "security",
+    "x": 840,
+    "y": 100,
+    "wires": [],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "sh_brute",
+    "type": "function",
+    "name": "rule-bruteforce",
+    "outputs": 1,
+    "x": 620,
+    "y": 160,
+    "wires": [
+      [
+        "sh_alertout"
+      ]
+    ],
+    "func": "// 5 or more failures from one source within 60 s (SR-14 / SR-05)\nconst FAIL = [\"mqtt_tls_fail\", \"ssh_fail\", \"ssh_invalid_user\",\n  \"tls_no_client_cert\", \"cse_origin_mismatch\", \"cse_denied\"];\nif (!FAIL.includes(msg.event.type)) return null;\nconst now = Date.now(), key = \"f_\" + msg.event.source;\nconst t = (context.get(key) || []).filter(x => now - x < 60000);\nt.push(now); context.set(key, t);\nif (t.length !== 5) return null;   // alert once per burst\nreturn { alert: { severity: \"high\", rule: \"auth-bruteforce\",\n  source: msg.event.source, detail: t.length + \" failures in 60 s (\" + msg.event.type + \")\" } };",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sh_alertout",
+    "type": "function",
+    "name": "alert-out",
+    "outputs": 1,
+    "x": 860,
+    "y": 240,
+    "wires": [
+      [
+        "sh_influx_al",
+        "sh_debug"
+      ]
+    ],
+    "func": "const a = msg.alert;\nmsg.measurement = \"alerts\";\nmsg.payload = [{ count: 1, detail: a.detail },\n  { severity: a.severity, rule: a.rule, source: String(a.source) }];\nreturn msg;",
+    "z": "tab_lab7",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sh_influx_al",
+    "type": "influxdb out",
+    "influxdb": "influx_cfg",
+    "name": "influx alerts",
+    "measurement": "",
+    "precision": "",
+    "retentionPolicy": "",
+    "database": "",
+    "retentionPolicyV18Flux": "",
+    "org": "grp9",
+    "bucket": "security",
+    "x": 1080,
+    "y": 220,
+    "wires": [],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "sh_debug",
+    "type": "debug",
+    "name": "ALERTS",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "alert",
+    "targetType": "msg",
+    "statusVal": "alert.rule",
+    "statusType": "msg",
+    "x": 1060,
+    "y": 280,
+    "wires": [],
+    "z": "tab_lab7"
+  },
+  {
+    "id": "f4_tel",
+    "type": "function",
+    "z": "tab_lab7",
+    "name": "to-telemetry",
+    "func": "// Store temperature and humidity for the SENSOR FEED row\nlet p = msg.payload;\nif (typeof p === \"string\") { try { p = JSON.parse(p); } catch (e) { return null; } }\nconst t = typeof p.temp === \"number\" ? p.temp : p.temperature;\nconst h = typeof p.humidity === \"number\" ? p.humidity : p.hum;\nif (typeof t !== \"number\") return null;\nconst fields = { temp: t };\nif (typeof h === \"number\") fields.humidity = h;\nmsg.measurement = \"telemetry\";\nmsg.payload = [fields, { device: msg.topic.split(\"/\")[1] }];\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 440,
+    "wires": [
+      [
+        "sh_influx_tel"
+      ]
+    ]
+  },
+  {
+    "id": "sh_influx_tel",
+    "type": "influxdb out",
+    "influxdb": "influx_cfg",
+    "name": "influx telemetry",
+    "measurement": "",
+    "precision": "",
+    "retentionPolicy": "",
+    "database": "",
+    "retentionPolicyV18Flux": "",
+    "org": "grp9",
+    "bucket": "security",
+    "x": 780,
+    "y": 440,
+    "wires": [],
+    "z": "tab_lab7"
+  }
+]
