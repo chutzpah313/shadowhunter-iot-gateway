@@ -34,4 +34,8 @@ message  {"device": "sensor02", "temp": 30.1, "hum": 50, "ts": 1794243135}
 
 The [Lab 3 comparison](../lab3/results/capture_compared.txt) shows this capture next to the encrypted one. The tool is [`read_capture.py`](../../laptop/read_capture.py).
 
-The insecure scripts and broker settings of this lab were replaced in Lab 3 and are not included here.
+## Files
+
+[`sensor_sim.py`](sensor_sim.py) is the simulated sensor we used. It sends plain MQTT with no login on purpose, so use it only in a closed lab. Run it with `python sensor_sim.py sensor01`. The address and the path of `mosquitto_pub` were replaced with examples.
+
+The insecure broker settings and the first bridge were replaced in later labs and are not included here.

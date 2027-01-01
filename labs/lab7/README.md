@@ -11,7 +11,7 @@ Both sensors were simulated in this lab. Mobius was not running yet, so attacks 
 | Monitoring stack | [`docker-compose.yml`](../../monitoring/docker-compose.yml), [`.env.example`](../../monitoring/.env.example) |
 | Gateway events | [`logshipper.py`](../../monitoring/logshipper.py), [`logshipper.service`](../../monitoring/logshipper.service) |
 | Node-RED rules | [`flows.json`](../../monitoring/flows.json), [`telemetry-addon.json`](../../monitoring/telemetry-addon.json) |
-| Grafana dashboard | [`grp9-soc-dashboard.json`](../../monitoring/grp9-soc-dashboard.json) |
+| Grafana dashboard | [`grp9-soc-dashboard.json`](../../monitoring/grp9-soc-dashboard.json), [first version](first_grafana_dashboard.json) |
 | Revocation drill | [`revoke_sensor02.sh`](../../monitoring/revoke_sensor02.sh), [incident log](incident_log.md) |
 | Playbook | [Incident response playbook](incident_response_playbook.md) |
 
