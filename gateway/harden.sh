@@ -17,7 +17,7 @@ if [ "${1:-}" = undo ]; then
   sudo systemctl enable --now ModemManager 2>/dev/null || true
   "$HERE/start.sh"; echo "Undone."; exit 0
 fi
-[[ "$ADMIN" =~ ^192\.168\.83\.[0-9]+$ ]] || stop "connect with SSH from the laptop first, then run this again"
+[[ "$ADMIN" =~ ^192\.0\.2\.[0-9]+$ ]] || stop "connect with SSH from the laptop first, then run this again"
 [ -s "$HOME/.ssh/authorized_keys" ] || stop "no SSH key is installed, so turning passwords off would lock you out"
 mkdir -p "$OUT"
 [ -e "$OUT/ports_after.txt" ] && stop "already hardened. To run it again: ./harden.sh undo, then move $OUT away"
@@ -38,7 +38,7 @@ measure() {        # $1 = before or after
   fi
 }
 
-trap 'echo; echo "PROBLEM at line $LINENO. The firewall is switched off again. Send this text to Claude."; sudo ufw disable || true' ERR
+trap 'echo; echo "PROBLEM at line $LINENO. The firewall is switched off again."; sudo ufw disable || true' ERR
 say "1. Measuring before"
 [ -e "$OUT/before_done" ] || measure before      # a second run after a problem keeps the first measurements
 touch "$OUT/before_done"

@@ -1,0 +1,4 @@
+# Settings for client certificates. Used by revoke_demo.sh, test_revoke.sh and docs/setup.md
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature, keyEncipherment
+extendedKeyUsage = clientAuth

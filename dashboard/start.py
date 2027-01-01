@@ -3,7 +3,7 @@
 Dashboard:   http://127.0.0.1:8091   opens by itself, only this laptop can open it
 Phone:       press Phone remote and scan the QR code. The phone must be on this laptop's Mobile hotspot
 
-Live data needs the gateway VM and SHADOWHUNTER_Final/laptop/demo.py. Without them the page can show demo data.
+Live data needs the gateway VM and laptop/demo.py. Without them the page can show demo data.
 Grafana and Node-RED run on the VM. tool_proxy.py shows them inside the page.
 
 The QR code holds a secret that never travels over the network. The phone signs every
