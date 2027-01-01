@@ -1,0 +1,16 @@
+user sensor01
+topic write campus/sensor01/telemetry
+user sensor02
+topic write campus/sensor02/telemetry
+user sensor02b
+topic write campus/sensor02b/telemetry
+topic read campus/sensor02b/config
+user bridge
+topic read campus/+/telemetry
+user logshipper
+topic write secmon/+/events
+user dashboard
+topic read secmon/#
+topic read campus/+/telemetry
+user admin
+topic readwrite #

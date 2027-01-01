@@ -1,0 +1,19 @@
+Alert rule check 2026-12-31 05:13:43 UTC
+
+1. The rule deployed in Node-RED, run on test events
+4 failures in 40 s:       no alert
+5 failures in 40 s:       alert at failure 5: auth-bruteforce
+5 failures over 80 s:     no alert
+
+2. Real failures: dashboard certificate, but the request says it is the bridge
+05:13:43 UTC  failure 1 of 4: HTTP 403
+05:13:44 UTC  failure 2 of 4: HTTP 403
+05:13:45 UTC  failure 3 of 4: HTTP 403
+05:13:46 UTC  failure 4 of 4: HTTP 403
+05:13:47 UTC  waiting 70 s, so the four are forgotten
+05:14:57 UTC  failure 1 of 5: HTTP 403
+05:14:58 UTC  failure 2 of 5: HTTP 403
+05:14:59 UTC  failure 3 of 5: HTTP 403
+05:15:00 UTC  failure 4 of 5: HTTP 403
+05:15:01 UTC  failure 5 of 5: HTTP 403
+Expected in Grafana, RECENT ALERTS: one auth-bruteforce, at the fifth failure of the second group, none for the first.

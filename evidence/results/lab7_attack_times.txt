@@ -1,0 +1,10 @@
+Attacks on our own gateway 2026-12-31 times in UTC. sensor02b is a simulated sensor
+attack                                      rule                    start       alert       time to detect
+Client without a certificate                no-certificate          05:24:06.4  05:24:06.5  0.0 s
+Revoked certificate, sensor02               revoked-certificate     05:24:10.4  05:24:10.4  0.0 s
+sensor02b writes to sensor01's topic        topic-violation         05:24:13.6  05:24:13.6  0.0 s
+Impossible value, 99.9 °C from sensor02b    impossible-value        05:24:17.3  05:24:17.4  0.1 s
+Flood, 30 messages from sensor02b           message-flood           05:24:21.1  05:24:21.4  0.4 s
+Dashboard app pretends to be the bridge     fake-app-identity       05:24:25.6  05:24:25.8  0.1 s
+Access rule changed in Mobius               access-rules-changed    05:24:27.9  05:24:28.1  0.2 s
+7 of 7 detected, limit 60 s

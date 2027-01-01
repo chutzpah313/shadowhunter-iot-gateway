@@ -1,0 +1,2098 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_INFLUXDB",
+      "label": "InfluxDB (Flux)",
+      "type": "datasource",
+      "pluginId": "influxdb",
+      "pluginName": "InfluxDB"
+    }
+  ],
+  "title": "SHADOWHUNTER SOC",
+  "uid": "grp9-soc",
+  "tags": [
+    "IIB20804",
+    "SHADOWHUNTER",
+    "lab7",
+    "grp9"
+  ],
+  "description": "Group 9 SHADOWHUNTER. IIB20804 IoT Application Security, Lab 7 security operations centre.",
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "graphTooltip": 1,
+  "schemaVersion": 39,
+  "version": 5,
+  "editable": true,
+  "liveNow": false,
+  "fiscalYearStartMonth": 0,
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "${DS_INFLUXDB}"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "#FF2E4D",
+        "name": "Attack markers",
+        "target": {
+          "refId": "Anno",
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"detail\")\n  |> group()\n  |> map(fn: (r) => ({_time: r._time, text: \"[\" + r.severity + \"] \" + r.rule + \" \" + r.source + \": \" + r._value, tags: r.rule}))"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "",
+      "type": "text",
+      "description": "IIB20804 IoT Application Security. Group 9 SHADOWHUNTER, Lab 7 monitoring.",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 10,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## SHADOWHUNTER SECURITY OPERATIONS CENTRE\n`root@gateway:~# soc --watch all --mtls 8883`"
+      }
+    },
+    {
+      "id": 2,
+      "title": "STATUS (LAST 2 MIN)",
+      "type": "stat",
+      "description": "Turns red with UNDER ATTACK when any detection rule fired in the last 2 minutes.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": false,
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\nlive = from(bucket: \"security\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> toFloat()\n  |> group()\n  |> keep(columns: [\"_value\"])\nunion(tables: [live, array.from(rows: [{_value: 0.0}])])\n  |> sum()"
+        }
+      ],
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0E5A23",
+                "value": null
+              },
+              {
+                "color": "#B3122B",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "SECURE",
+                  "color": "#0E5A23",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 1000000,
+                "result": {
+                  "text": "UNDER ATTACK",
+                  "color": "#B3122B",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "SYSTEM CLOCK",
+      "type": "stat",
+      "description": "Gateway time in the viewer's time zone (refreshes every 5 s).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\narray.from(rows: [{_value: int(v: now()) / 1000000}])"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "time:HH:mm:ss",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00E5FF"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "THREAT LEVEL (15 MIN)",
+      "type": "gauge",
+      "description": "Alerts raised in the last 15 minutes. Green 0, amber 1 to 2, red 3 or more. The needle tops out at 10.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\nlive = from(bucket: \"security\")\n  |> range(start: -15m)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> toFloat()\n  |> group()\n  |> keep(columns: [\"_value\"])\nunion(tables: [live, array.from(rows: [{_value: 0.0}])])\n  |> sum()"
+        }
+      ],
+      "options": {
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false,
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00FF41",
+                "value": null
+              },
+              {
+                "color": "#FFB000",
+                "value": 1
+              },
+              {
+                "color": "#FF2E4D",
+                "value": 3
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "0",
+          "min": 0,
+          "max": 10,
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "LAST ATTACK",
+      "type": "stat",
+      "description": "Time since the most recent alert (any rule) in the last 24 hours.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> group()\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> sort(columns: [\"_time\"])\n  |> last()\n  |> map(fn: (r) => ({_value: int(v: r._time) / 1000000}))"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "noValue": "NONE IN 24H",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00FF41"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "DEVICES ONLINE",
+      "type": "stat",
+      "description": "Sensors that published telemetry in the last 3 minutes.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\nlive = from(bucket: \"security\")\n  |> range(start: -3m)\n  |> filter(fn: (r) => r._measurement == \"rates\" and r._field == \"rate\" and r._value > 0)\n  |> group(columns: [\"device\"])\n  |> last()\n  |> group()\n  |> count()\n  |> toFloat()\n  |> keep(columns: [\"_value\"])\nunion(tables: [live, array.from(rows: [{_value: 0.0}])])\n  |> sum()"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF2E4D",
+                "value": null
+              },
+              {
+                "color": "#FFB000",
+                "value": 1
+              },
+              {
+                "color": "#00FF41",
+                "value": 2
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "REVOKED CERTS (CRL)",
+      "type": "stat",
+      "description": "Certificates on the grp9-ca revocation list enforced by Mosquitto (sensor02, revoked 18 Dec 15:40). Update this number in the query after any new revocation.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\narray.from(rows: [{_value: 1}])"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00FF41",
+                "value": null
+              },
+              {
+                "color": "#FFB000",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "ALERTS (1 H)",
+      "type": "stat",
+      "description": "All alerts raised by the Node-RED detection rules in the last hour.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\nlive = from(bucket: \"security\")\n  |> range(start: -1h)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> toFloat()\n  |> group()\n  |> keep(columns: [\"_value\"])\nunion(tables: [live, array.from(rows: [{_value: 0.0}])])\n  |> sum()"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00FF41",
+                "value": null
+              },
+              {
+                "color": "#FFB000",
+                "value": 1
+              },
+              {
+                "color": "#FF2E4D",
+                "value": 5
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "MSGS PER MIN",
+      "type": "stat",
+      "description": "Messages per minute across all sensors (latest 60 s window). Baseline is about 12 per sensor.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\nlive = from(bucket: \"security\")\n  |> range(start: -3m)\n  |> filter(fn: (r) => r._measurement == \"rates\" and r._field == \"rate\")\n  |> group(columns: [\"device\"])\n  |> last()\n  |> toFloat()\n  |> group()\n  |> keep(columns: [\"_value\"])\nunion(tables: [live, array.from(rows: [{_value: 0.0}])])\n  |> sum()"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00FF41",
+                "value": null
+              },
+              {
+                "color": "#FFB000",
+                "value": 100
+              },
+              {
+                "color": "#FF2E4D",
+                "value": 500
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "ALERTS PER MINUTE BY RULE",
+      "type": "timeseries",
+      "description": "Alerts per minute, stacked by detection rule. Red markers on every graph show each alert.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> group(columns: [\"rule\"])\n  |> aggregateWindow(every: 1m, fn: sum, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"rule\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.rule}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#FF2E4D"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "auth-bruteforce"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF2E4D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rate-anomaly"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB000"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "implausible-value"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF7A00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "acp-changed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF5FA2"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "title": "SEVERITY",
+      "type": "piechart",
+      "description": "Share of alerts by severity in the selected time range.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 16,
+        "y": 10,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> group(columns: [\"severity\"])\n  |> sum()\n  |> keep(columns: [\"_value\", \"severity\"])"
+        }
+      ],
+      "options": {
+        "pieType": "donut",
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "values": [
+            "value"
+          ],
+          "showLegend": true
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "displayLabels": [
+          "value"
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.severity}"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF2E4D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "high"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF7A00"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "medium"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB000"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "low"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5F8F00"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "THREAT MODEL TRACEABILITY (LAB 6 TO LAB 7)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 13,
+      "title": "ATTACK ID MAP",
+      "type": "table",
+      "description": "Every attack scenario from the Lab 7 plan mapped to the Lab 6 STRIDE threat IDs (TH-xx) and the signal that detects it. Hits count detections in the selected time range. ARMED means the rule is live but has not fired in this range.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "import \"array\"\nplan = array.from(rows: [{attack: \"A1\", scenario: \"MQTT client without certificate\", threat: \"TH-01, TH-02\", signal: \"mqtt_tls_fail\", tested: \"TTD <1 s\", hits: 0.0}, {attack: \"A2\", scenario: \"Publish to another device's topic\", threat: \"TH-03\", signal: \"mqtt_acl_deny\", tested: \"TTD <5 s\", hits: 0.0}, {attack: \"A3\", scenario: \"Telemetry flood (compromised node)\", threat: \"TH-09\", signal: \"rate-anomaly\", tested: \"TTD 55 s\", hits: 0.0}, {attack: \"A4\", scenario: \"Spoofed oneM2M originator\", threat: \"TH-04\", signal: \"cse_origin_mismatch\", tested: \"Needs Mobius (Lab 5)\", hits: 0.0}, {attack: \"A5\", scenario: \"Unauthorised ACP change\", threat: \"TH-04\", signal: \"acp-changed\", tested: \"Needs Mobius (Lab 5)\", hits: 0.0}, {attack: \"A6\", scenario: \"Implausible value 99.9 C (rogue sensor)\", threat: \"TH-03, TH-07\", signal: \"implausible-value\", tested: \"TTD <1 s\", hits: 0.0}, {attack: \"A7\", scenario: \"SSH password guessing\", threat: \"TH-05, TH-08\", signal: \"ssh_invalid_user\", tested: \"TTD 1 s\", hits: 0.0}])\nal = from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"count\")\n  |> group(columns: [\"rule\"])\n  |> sum()\n  |> group()\n  |> map(fn: (r) => ({attack: \"\", scenario: \"\", threat: \"\", tested: \"\", signal: r.rule, hits: float(v: r._value)}))\nev = from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"secevents\" and r._field == \"count\")\n  |> group(columns: [\"type\"])\n  |> sum()\n  |> group()\n  |> map(fn: (r) => ({attack: \"\", scenario: \"\", threat: \"\", tested: \"\", signal: r.type, hits: float(v: r._value)}))\nunion(tables: [plan, al, ev])\n  |> group(columns: [\"signal\"])\n  |> reduce(identity: {attack: \"\", scenario: \"\", threat: \"\", tested: \"\", hits: 0.0}, fn: (r, accumulator) => ({\n      attack: if r.attack != \"\" then r.attack else accumulator.attack,\n      scenario: if r.scenario != \"\" then r.scenario else accumulator.scenario,\n      threat: if r.threat != \"\" then r.threat else accumulator.threat,\n      tested: if r.tested != \"\" then r.tested else accumulator.tested,\n      hits: accumulator.hits + r.hits}))\n  |> group()\n  |> filter(fn: (r) => r.attack != \"\")\n  |> map(fn: (r) => ({r with status: if r.hits > 0.0 then \"DETECTED\" else \"ARMED\"}))\n  |> keep(columns: [\"attack\", \"scenario\", \"threat\", \"signal\", \"hits\", \"status\", \"tested\"])\n  |> sort(columns: [\"attack\"])"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Attack",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00FF41"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "attack"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Attack"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00E5FF"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "scenario"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Scenario"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "threat"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Lab 6 threat"
+              },
+              {
+                "id": "custom.width",
+                "value": 130
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "signal"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Detection signal"
+              },
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hits"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hits"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Status"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "DETECTED": {
+                        "text": "DETECTED",
+                        "color": "#B3122B",
+                        "index": 0
+                      },
+                      "ARMED": {
+                        "text": "ARMED",
+                        "color": "#0B3D1A",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tested"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Lab 7 test result"
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "attack": 0,
+              "threat": 1,
+              "scenario": 2,
+              "signal": 3,
+              "hits": 4,
+              "status": 5,
+              "tested": 6
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "SENSOR FEED (ESP32 AND DHT22)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "title": "TEMPERATURE",
+      "type": "timeseries",
+      "description": "Temperature per sensor. Readings outside -10 to 60 C raise implausible-value.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 9,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temp\")\n  |> group(columns: [\"device\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"device\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "displayName": "${__field.labels.device}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#FFB000"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "title": "HUMIDITY",
+      "type": "timeseries",
+      "description": "Relative humidity per sensor.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 9,
+        "y": 28,
+        "w": 9,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"humidity\")\n  |> group(columns: [\"device\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"device\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "humidity",
+          "displayName": "${__field.labels.device}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#00E5FF"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "title": "NOW",
+      "type": "stat",
+      "description": "Latest temperature per sensor (last 5 minutes).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 18,
+        "y": 28,
+        "w": 6,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"telemetry\" and r._field == \"temp\")\n  |> group(columns: [\"device\"])\n  |> last()\n  |> keep(columns: [\"_time\", \"_value\", \"device\"])"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value_and_name",
+        "wideLayout": true,
+        "showPercentChange": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00E5FF",
+                "value": null
+              },
+              {
+                "color": "#00FF41",
+                "value": 18
+              },
+              {
+                "color": "#FFB000",
+                "value": 32
+              },
+              {
+                "color": "#FF2E4D",
+                "value": 60
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "NO SENSOR DATA",
+          "displayName": "${__field.labels.device}",
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "DEVICE LAYER (MTSFB 7.4)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 19,
+      "title": "MESSAGE RATE PER DEVICE",
+      "type": "timeseries",
+      "description": "Messages per minute per sensor, every 60 s. The z-score detector raises rate-anomaly when a device leaves its own baseline.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"rates\" and r._field == \"rate\")\n  |> group(columns: [\"device\"])\n  |> keep(columns: [\"_time\", \"_value\", \"device\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "displayName": "${__field.labels.device}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#00FF41"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "gradientMode": "opacity",
+            "showPoints": "always",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0,
+            "pointSize": 4
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 20,
+      "title": "DEVICE INVENTORY",
+      "type": "table",
+      "description": "Last time each sensor sent telemetry. Turns red after 2 minutes of silence (for example after revocation).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 14,
+        "y": 36,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"rates\" and r._field == \"rate\" and r._value > 0)\n  |> group(columns: [\"device\"])\n  |> last()\n  |> map(fn: (r) => ({device: r.device, last_seen: r._time, msgs_per_min: r._value, age_s: (int(v: now()) - int(v: r._time)) / 1000000000}))\n  |> group()\n  |> sort(columns: [\"device\"])"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00FF41"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "age_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Status (silent for)"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#00FF41",
+                      "value": null
+                    },
+                    {
+                      "color": "#FF2E4D",
+                      "value": 120
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "msgs_per_min"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Msgs/min"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "last_seen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last seen"
+              },
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm:ss"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "device"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Device"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00E5FF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "device": 0,
+              "age_s": 1,
+              "last_seen": 2,
+              "msgs_per_min": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "NETWORK LAYER (MTSFB 7.3)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 22,
+      "title": "SSH FIREWALL AND FAIL2BAN",
+      "type": "timeseries",
+      "description": "Gateway access events from the systemd journal (sshd, UFW) and fail2ban.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"secevents\" and r._field == \"count\")\n  |> filter(fn: (r) => r.type =~ /^ssh_|fw_block|f2b_ban/)\n  |> group(columns: [\"type\"])\n  |> aggregateWindow(every: 1m, fn: sum, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.type}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#FFB000"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 23,
+      "title": "TOP OFFENDING SOURCES",
+      "type": "bargauge",
+      "description": "IP addresses or hosts with the most failed or denied actions.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 14,
+        "y": 45,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"secevents\" and r._field == \"count\")\n  |> filter(fn: (r) => r.type =~ /fail|invalid|deny|denied|block|ban|mismatch/)\n  |> group(columns: [\"source\"])\n  |> sum()\n  |> keep(columns: [\"_value\", \"source\"])\n  |> group()\n  |> sort(columns: [\"_value\"], desc: true)\n  |> limit(n: 5)"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "top",
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FFB000",
+                "value": null
+              },
+              {
+                "color": "#FF2E4D",
+                "value": 10
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "displayName": "${__field.labels.source}"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 24,
+      "type": "row",
+      "title": "SERVICE LAYER (MTSFB 7.2)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 25,
+      "title": "BROKER TLS FAILURES AND ACL DENIALS",
+      "type": "timeseries",
+      "description": "Clients rejected at the TLS handshake (no, invalid or revoked certificate) and publishes blocked by the ACL.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"secevents\" and r._field == \"count\")\n  |> filter(fn: (r) => r.type == \"mqtt_tls_fail\" or r.type == \"mqtt_acl_deny\")\n  |> group(columns: [\"type\"])\n  |> aggregateWindow(every: 1m, fn: sum, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.type}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#00FF41"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mqtt_tls_fail"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF2E4D"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mqtt_acl_deny"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB000"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 26,
+      "title": "CONNECTIONS BY IDENTITY",
+      "type": "bargauge",
+      "description": "Successful certificate-authenticated MQTT connections per client.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 14,
+        "y": 54,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"secevents\" and r._field == \"count\" and r.type == \"mqtt_connect\")\n  |> group(columns: [\"identity\"])\n  |> sum()\n  |> keep(columns: [\"_value\", \"identity\"])"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "top",
+        "sizing": "manual",
+        "minVizHeight": 16,
+        "maxVizHeight": 32,
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#00E5FF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "displayName": "${__field.labels.identity}"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 27,
+      "type": "row",
+      "title": "PLATFORM LAYER (ONEM2M, LAB 5)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 28,
+      "title": "ONEM2M ACCESS CONTROL EVENTS",
+      "type": "timeseries",
+      "description": "ACP denials (4103), originator mismatches, missing client certificates, deletes and ACP changes from the Mobius/nginx log.",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"secevents\" and r._field == \"count\")\n  |> filter(fn: (r) => r.type =~ /^cse_|tls_no_client_cert/)\n  |> group(columns: [\"type\"])\n  |> aggregateWindow(every: 1m, fn: sum, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"type\"])"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.type}",
+          "color": {
+            "mode": "shades",
+            "fixedColor": "#00E5FF"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 2,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "noValue": "Waiting for Mobius IN-CSE (Lab 5)"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 29,
+      "type": "row",
+      "title": "INCIDENT LOG",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 30,
+      "title": "RECENT ALERTS",
+      "type": "table",
+      "description": "Latest 25 alerts (24 h).",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "${DS_INFLUXDB}"
+      },
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 69,
+        "w": 15,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "${DS_INFLUXDB}"
+          },
+          "query": "from(bucket: \"security\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"alerts\" and r._field == \"detail\")\n  |> group()\n  |> keep(columns: [\"_time\", \"severity\", \"rule\", \"source\", \"_value\"])\n  |> sort(columns: [\"_time\"], desc: true)\n  |> limit(n: 25)"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#00FF41"
+          },
+          "custom": {
+            "cellOptions": {
+              "type": "color-text"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Time"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#00E5FF"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "_value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Detail"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rule"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rule"
+              },
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "source"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Source"
+              },
+              {
+                "id": "custom.width",
+                "value": 110
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "severity"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Severity"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "critical": {
+                        "color": "#B3122B",
+                        "index": 0,
+                        "text": "CRITICAL"
+                      },
+                      "high": {
+                        "color": "#C2410C",
+                        "index": 1,
+                        "text": "HIGH"
+                      },
+                      "medium": {
+                        "color": "#FFB000",
+                        "index": 2,
+                        "text": "MEDIUM"
+                      },
+                      "low": {
+                        "color": "#5F8F00",
+                        "index": 3,
+                        "text": "LOW"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "title": "CERTIFICATE INVENTORY (GRP9-CA)",
+      "type": "text",
+      "description": "From the Lab 3 PKI. Update after any issue or revocation.",
+      "transparent": true,
+      "gridPos": {
+        "x": 15,
+        "y": 69,
+        "w": 9,
+        "h": 10
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "| Certificate | Serial | Expires | Status |\n|---|---|---|---|\n| grp9-ca (CA) | 5C52\u2026C4A0 | 2027-12-18 | valid |\n| gw.grp9.lab | 39D2\u2026C25C | 2027-12-18 | valid |\n| sensor01 | 39D2\u2026C25D | 2027-03-18 | valid |\n| sensor02 | 39D2\u2026C25E | 2027-03-18 | **REVOKED** 18 Dec 15:40 |\n| sensor02b | 39D2\u2026C263 | 2027-03-18 | valid (replacement) |\n| bridge | 39D2\u2026C25F | 2027-03-18 | valid |\n| logshipper | 39D2\u2026C260 | 2027-03-18 | valid |\n| dashboard | 39D2\u2026C261 | 2027-03-18 | valid |\n| admin | 39D2\u2026C262 | 2027-03-18 | valid |\n\n`RSA 2048 / SHA-256 / CRL enforced on MQTT 8883`"
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Node-RED flows",
+      "type": "link",
+      "url": "http://192.0.2.10:1880",
+      "targetBlank": true,
+      "icon": "external link"
+    }
+  ]
+}

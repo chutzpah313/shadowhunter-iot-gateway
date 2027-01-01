@@ -1,0 +1,26 @@
+# /etc/systemd/system/logshipper.service
+# Lab 7 Part B. Dedicated user, read access to logs via adm + systemd-journal groups.
+#   sudo useradd --system --no-create-home --shell /usr/sbin/nologin logshipper
+#   sudo chown -R root:logshipper /opt/logshipper && sudo chmod 750 /opt/logshipper
+#   sudo chmod 640 /opt/logshipper/logshipper.key
+#   sudo systemctl daemon-reload && sudo systemctl enable --now logshipper
+[Unit]
+Description=SHADOWHUNTER security log shipper (Lab 7)
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=logshipper
+Group=logshipper
+SupplementaryGroups=adm systemd-journal
+ExecStart=/usr/bin/python3 /opt/logshipper/logshipper.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

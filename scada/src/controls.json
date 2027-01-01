@@ -1,0 +1,14 @@
+[
+{"id": "M1", "name": "Own certificate for every device", "state": "Proven", "proof": "12 of 12 broker checks passed", "file": "lab1_3_broker_checks_after_hardening.txt"},
+{"id": "M2", "name": "Mutual TLS, no plain traffic", "state": "Proven", "proof": "Captured messages cannot be read", "file": "lab3_capture_compared.txt"},
+{"id": "M3", "name": "Topic rules for each device", "state": "Proven", "proof": "Wrong topics denied by the broker", "file": "final_broker_checks.txt"},
+{"id": "M4", "name": "Signed updates, no rollback", "state": "Partly", "proof": "8 of 8 over secure MQTT, also after a restart. Simulated sensor, not tested on the ESP32", "file": "lab3_signed_settings_mqtt_SIMULATED.txt"},
+{"id": "M5", "name": "Hardened gateway and firewall", "state": "Proven", "proof": "9 of 9 checks. Security updates still missing", "file": "lab4_before_after_table.md"},
+{"id": "M6", "name": "Roles, no shared accounts", "state": "Partly", "proof": "Dashboard opens only with the SSH key, log-only auditor account. One admin, so no roles inside the dashboard", "file": "m6_dashboard_login.txt"},
+{"id": "M7", "name": "Mobius access rules", "state": "Proven", "proof": "16 of 16 access tests passed", "file": "final_mobius_access_tests.txt"},
+{"id": "M8", "name": "App identity bound to certificate", "state": "Proven", "proof": "Fake app name refused with 403", "file": "lab5_mobius_access_tests_after_hardening.txt"},
+{"id": "M9", "name": "Threat model and risk register", "state": "Partly", "proof": "18 threats written. Group must agree the ratings", "file": "Milestone 2 report"},
+{"id": "M10", "name": "Monitoring and alerts", "state": "Proven", "proof": "7 of 7 attacks found in under 1 second", "file": "lab7_attack_times.txt"},
+{"id": "M11", "name": "Response and revocation", "state": "Proven", "proof": "Sensor 2 revoked and given a new certificate", "file": "live_revoke_check.txt"},
+{"id": "M12", "name": "Data kept 30 days only", "state": "Partly", "proof": "Old readings and logs deleted in short tests. InfluxDB retention is not tested", "file": "m12_retention.txt"}
+]

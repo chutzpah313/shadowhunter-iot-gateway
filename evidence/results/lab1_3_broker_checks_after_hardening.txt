@@ -1,0 +1,15 @@
+Repeated after hardening
+Broker checks 2026-12-31 05:35:22 UTC
+ok    Right certificate, right CA, right name             connected
+ok    Bridge may read sensor topics                       1 messages
+ok    Client trusts the wrong CA                          stopped: self-signed certificate in certificate chain
+ok    Server name not in the certificate (127.0.1.1)      stopped: IP address mismatch, certificate is not valid for '127.0.1.1'.
+ok    No client certificate                               refused by the broker (TLSV13_ALERT_CERTIFICATE_REQUIRED)
+ok    Fake sensor01 certificate, not from our CA          refused by the broker (TLSV1_ALERT_UNKNOWN_CA)
+ok    Revoked sensor02                                    refused by the broker (SSLV3_ALERT_CERTIFICATE_REVOKED)
+ok    sensor02b connects                                  connected
+ok    sensor02b tries to read sensor01                    blocked, no messages in 6 s
+ok    sensor02b tries to write campus/sensor02/telemetry  Denied by the broker, seen in its log
+ok    bridge tries to write campus/sensor01/telemetry     Denied by the broker, seen in its log
+ok    Old TLS 1.1 connection                              refused (TLSV1_ALERT_PROTOCOL_VERSION)
+12 of 12 checks passed

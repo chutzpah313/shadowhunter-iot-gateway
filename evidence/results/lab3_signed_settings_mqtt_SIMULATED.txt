@@ -1,0 +1,13 @@
+Signed settings over MQTT with mutual TLS, simulated sensor sensor02b 2026-12-31 06:08:47 UTC
+before: {"version": 3, "interval_s": 4, "temp_alarm": 35}
+ok    06:08:56 valid file sent by the dashboard app         no answer from the node
+ok    06:08:59 signed with an attacker's key                refused: the signature is not valid
+ok    06:09:03 genuine file changed after signing           refused: the signature is not valid
+ok    06:09:07 genuine new version                          applied version 4, was 3
+ok    06:09:11 genuine but old version                      refused: rollback, version 1 is not newer than 4
+ok    06:09:15 same version again                           refused: rollback, version 4 is not newer than 4
+      06:09:20 node restarted, settings on disk: {"version": 4, "interval_s": 4, "temp_alarm": 35}
+ok    06:09:21 old version after the restart                refused: rollback, version 1 is not newer than 4
+ok    06:09:25 same version after the restart               refused: rollback, version 4 is not newer than 4
+after:  {"version": 4, "interval_s": 4, "temp_alarm": 35}
+8 of 8 as expected

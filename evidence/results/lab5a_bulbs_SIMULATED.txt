@@ -1,0 +1,36 @@
+Lab 5A, simulated bulbs, throwaway Mobius 3.0.1 on SQLite 2026-12-31 05:17:28 UTC
+ok    bulb1 registers (5 creations)                       2001 2001 2001 2001 2001  
+ok    bulb2 registers (5 creations)                       2001 2001 2001 2001 2001  
+ok    user app registers                                  2001 
+ok    discovery by label finds both controls              2 ['Mobius/bulb1/control', 'Mobius/bulb2/control']
+ok    discovery by label finds both status                2 
+ok    user app switches bulb1 on                          2001 
+      bulb1: *** LIGHT ON ***
+ok    bulb1 is on, bulb2 is still off                     on off 
+      bulb1: *** LIGHT ON ***
+ok    all on, using the discovered paths                  2001 2001 
+      bulb2: *** LIGHT ON ***
+ok    latest status of both                               on on 
+note  group resource on SQLite: 5001. The sheet says groups need the MySQL version, so fan-out was not tested here
+
+Before the access rule
+ok    intruder switches bulb2 off                         2001 
+      bulb2: *** LIGHT OFF ***
+ok    intruder discovers containers                       4 
+
+After bulb2 adds its access rule (user app 35 = create, retrieve, discover)
+ok    bulb2 creates the rule                              2001 
+ok    bulb2 protects control                              2004 
+ok    bulb2 protects status                               2004 
+ok    intruder tries to switch bulb2 on                   4103 
+ok    bulb2 stayed off                                    off 
+ok    intruder no longer finds bulb2                      2 ['Mobius/bulb1/control', 'Mobius/bulb1/status']
+ok    user app still controls bulb2                       2001 
+      bulb2: *** LIGHT ON ***
+ok    bulb2 is on                                         on 
+19 of 19 as expected
+shadowhunter-cse-nginx-1
+shadowhunter-cse-mobius-1
+lab7-nodered-1
+lab7-influxdb-1
+lab7-grafana-1

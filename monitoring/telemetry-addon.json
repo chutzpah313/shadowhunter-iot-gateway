@@ -1,0 +1,38 @@
+[
+  {
+    "id": "f4_tel",
+    "type": "function",
+    "z": "tab_lab7",
+    "name": "to-telemetry",
+    "func": "// Store temperature and humidity for the SENSOR FEED row\nlet p = msg.payload;\nif (typeof p === \"string\") { try { p = JSON.parse(p); } catch (e) { return null; } }\nconst t = typeof p.temp === \"number\" ? p.temp : p.temperature;\nconst h = typeof p.humidity === \"number\" ? p.humidity : p.hum;\nif (typeof t !== \"number\") return null;\nconst fields = { temp: t };\nif (typeof h === \"number\") fields.humidity = h;\nmsg.measurement = \"telemetry\";\nmsg.payload = [fields, { device: msg.topic.split(\"/\")[1] }];\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 440,
+    "wires": [
+      [
+        "sh_influx_tel"
+      ]
+    ]
+  },
+  {
+    "id": "sh_influx_tel",
+    "type": "influxdb out",
+    "influxdb": "influx_cfg",
+    "name": "influx telemetry",
+    "measurement": "",
+    "precision": "",
+    "retentionPolicy": "",
+    "database": "",
+    "retentionPolicyV18Flux": "",
+    "org": "grp9",
+    "bucket": "security",
+    "x": 780,
+    "y": 440,
+    "wires": [],
+    "z": "tab_lab7"
+  }
+]

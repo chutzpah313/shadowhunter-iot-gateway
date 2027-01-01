@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SHADOWHUNTER attacks</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0e1216;color:#e9ebed;font:400 17px/1.35 "Geist",Arial,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;min-height:100svh}
+h1{margin:0;font-size:22px;line-height:1.2;font-weight:600}#st{min-height:2.7em;color:#a3abb3}
+button{font:500 17px/1.2 "Geist",Arial,sans-serif;border:1px solid #434a52;border-radius:0;background:#151b21;color:#e9ebed;min-height:52px;padding:8px 14px;cursor:pointer}
+button:active{background:#29323b}button:focus-visible{outline:2px solid #a9c3d6;outline-offset:2px}button:disabled{opacity:.45}
+#a{display:grid;gap:8px;flex:1;grid-auto-rows:minmax(54px,1fr)}#a button{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:19px}
+#a .go{background:#8fd0cf;border-color:#8fd0cf;color:#062324}#a small{font-size:16px;color:#8fd0cf}#a .soft small{color:#a3abb3}#a .go small{color:#062324}#a em{display:block;font-style:normal;font-size:14px;color:#a3abb3}#a .go em{color:#062324}
+</style></head><body>
+<div><h1>SHADOWHUNTER</h1><div id="st" aria-live="polite">Pairing</div></div>
+<div id="a"></div>
+<script>
+{
+const A=[['unknown','Unknown client','Stopped'],['stolen','Stolen certificate','Stopped'],['topic','Wrong topic','Stopped',1],['value','Fake reading','Caught',1],['flood','Message flood','Noticed',1],['fakeapp','Fake app','Stopped'],['rules','Access rule change','Put back']];
+const $=i=>document.getElementById(i),enc=s=>new TextEncoder().encode(s),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* SHA-256 and HMAC written out, because browsers hide their own on plain http pages */
+const K=[],H0=[];{const pr=n=>{for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true},fr=x=>((x-Math.floor(x))*4294967296)|0;for(let n=2;K.length<64;n++)if(pr(n)){if(H0.length<8)H0.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}}
+function sha(m){const l=m.length,n=((l+8>>6)+1)*64,b=new Uint8Array(n);b.set(m);b[l]=128;new DataView(b.buffer).setUint32(n-4,l*8);const h=[...H0],w=new Int32Array(64),d=new DataView(b.buffer),r=(x,k)=>x>>>k|x<<32-k;
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=d.getInt32(o+i*4);for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(r(x,7)^r(x,18)^x>>>3)+w[i-7]+(r(y,17)^r(y,19)^y>>>10)}
+  let[a,c,e,f,g,j,k,q]=h;for(let i=0;i<64;i++){const t=q+(r(g,6)^r(g,11)^r(g,25))+(g&j^~g&k)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&c^a&e^c&e)|0;q=k;k=j;j=g;g=f+t|0;f=e;e=c;c=a;a=t+u|0}
+  [a,c,e,f,g,j,k,q].forEach((x,i)=>h[i]=h[i]+x|0)}
+ const o=new DataView(new ArrayBuffer(32));h.forEach((x,i)=>o.setInt32(i*4,x));return new Uint8Array(o.buffer)}
+const cat=(a,b)=>{const c=new Uint8Array(a.length+b.length);c.set(a);c.set(b,a.length);return c};
+function mac(key,msg){const k=new Uint8Array(64);k.set(key);return hex(sha(cat(k.map(x=>x^92),sha(cat(k.map(x=>x^54),enc(msg))))))}
+let mem={};const save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,v)}catch{}},load=k=>{try{return localStorage.getItem(k)??mem[k]}catch{return mem[k]}};
+const code=location.hash.slice(1);if(/^[0-9a-f]{32}$/.test(code)){save('sh_key',code);history.replaceState(null,'',location.pathname)}
+let id=load('sh_id');if(!id){id=hex(crypto.getRandomValues(new Uint8Array(8)));save('sh_id',id)}
+const kh=load('sh_key'),key=kh&&new Uint8Array(kh.match(/../g).map(x=>parseInt(x,16)));let n=0,chain=Promise.resolve(),s={},note='',noteAt=0,noteN=null;
+/* one at a time, so the numbers arrive in order */
+const send=c=>chain=chain.then(async()=>{n=Math.max(Date.now(),n+1);try{const r=await fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,n,c,m:mac(key,`${id}|${n}|${c}`)}),signal:AbortSignal.timeout(4000)}),d=await r.json();
+  if(r.ok){s=d;s.ok=true}else s={ok:false,why:d.error}}catch{s={ok:false,why:'lost'}}show()});
+function show(){const w={'wrong code':'This code is old. Scan the QR code again.','another phone is paired':'Another phone is paired. On the laptop, press Q and New code.',lost:"Can't reach the laptop. Join its hotspot and check that the remote is on.",'too fast':'Wait for the last attack to finish.'};
+ $('st').textContent=!s.ok?(w[s.why]||'Refused. Scan the QR code again.'):!s.screen?'Paired. Open the dashboard on the laptop.':s.busy?'Attack running':s.demo?'Paired. Simulation':!s.gateway.up?'Paired. The gateway is off':'Live on the real gateway';
+ const off=!s.ok&&s.why!=='too fast'&&s.why!=='lost';document.querySelectorAll('button').forEach(b=>b.disabled=off);
+ if(s.ok&&s.note&&s.note.n!==noteN){if(noteN!=null){note=s.note.text;noteAt=Date.now()}noteN=s.note.n}if(s.ok&&s.screen&&note&&Date.now()-noteAt<9000)$('st').textContent=note+'.';
+ A.forEach(([k,,done])=>{const b=$('a_'+k),on=s.busy===k;b.classList.toggle('go',on);b.lastChild.textContent=on?'Now':(s.caught||[]).includes(k)?done:''})}
+$('a').innerHTML=A.map(([k,t,,f])=>`<button id="a_${k}"  data-c="fire:${k}"><span>${t}${f?'<em>as simulated Sensor 2</em>':''}</span><small></small></button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!key)return;navigator.vibrate?.(25);send(b.dataset.c)});
+if(key){send('ping');setInterval(()=>{if(!document.hidden)send('ping')},1200)}else{$('st').textContent='Press Q on the laptop and scan the QR code.';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
+}
+</script></body></html>

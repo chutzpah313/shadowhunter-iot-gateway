@@ -1,0 +1,43 @@
+Resources
+  sensor01 device                   exists
+  sensor02b device (simulated)      exists
+  bridge app                        exists
+  dashboard app                     exists
+  sensor01/telemetry                exists
+  sensor01/config                   exists
+  sensor02b/telemetry               exists
+  acp-telemetry                     exists
+  acp-sensor01                      exists
+  acp-sensor02b                     exists
+  acp-bridge                        exists
+  acp-dashboard                     exists
+  sensor02b/config                  exists
+  alarm on access rule changes      exists
+  protect /Mobius/sensor01/telemetry   already linked
+  protect /Mobius/sensor01/config      already linked
+  protect /Mobius/sensor01             already linked
+  protect /Mobius/sensor02b/telemetry  already linked
+  protect /Mobius/sensor02b            already linked
+  protect /Mobius/sensor02b/config     already linked
+  protect /Mobius/bridge               already linked
+  protect /Mobius/dashboard            already linked
+
+Tests                                 expected  actual
+  P1 bridge stores a reading          2001      2001    ok
+  P2 dashboard reads the latest       2000      2000    ok
+  P3 dashboard discovers readings     2000      2000    ok
+  P4 dashboard reads its own entry    2000      2000    ok
+  N1 dashboard tries to write         4103      4103    ok
+  N2 bridge tries to delete           4103      4103    ok
+  N3 dashboard reads device config    4103      4103    ok
+  N4 unknown app                      4107      4107    ok
+  N5 dashboard edits the rules        4103      4103    ok
+  S2 no client certificate            400       400     ok
+  S3 dashboard pretends to be bridge  403       403     ok
+  S6 a sensor goes round the broker   403       403     ok
+  N6 sensor02b reads sensor01         4103      4103    ok
+  N7 dashboard reads the bridge entry 4103      4103    ok
+  N8 bridge reads the dashboard entry 4103      4103    ok
+  S7 revoked device certificate       400       400     ok
+
+16 of 16 tests passed

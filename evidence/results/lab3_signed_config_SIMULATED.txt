@@ -1,0 +1,16 @@
+sim_node: running
+Signed settings, simulated sensor sensor02b 2026-12-31 05:12:23 UTC
+before: {"version": 2, "interval_s": 5, "temp_alarm": 35}
+ok    05:12:23 fake     refused: the signature is not valid
+ok    05:12:28 changed  refused: the signature is not valid
+ok    05:12:33 valid    applied version 3, was 2
+ok    05:12:37 old      refused: rollback, version 1 is not newer than 3
+ok    05:12:41 valid    refused: rollback, version 3 is not newer than 3
+after:  {"version": 3, "interval_s": 4, "temp_alarm": 35}
+5 of 5 as expected
+True
+sensor02b update: refused: rollback, version 3 is not newer than 3
+sensor02b update: refused: rollback, version 1 is not newer than 3
+sensor02b update: applied version 3, was 2
+sensor02b update: refused: the signature is not valid
+sensor02b update: refused: the signature is not valid

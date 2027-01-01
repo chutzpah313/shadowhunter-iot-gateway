@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHADOWHUNTER live</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1011;--panel:#15181a;--raised:#1f2427;--line:#2b3034;--ink:#eceeef;--dim:#a3a9ae;--blue:#7db7f0;--good:#58c28a;--warn:#e5b04a;--bad:#f0606b}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:18px;letter-spacing:.02em}h2{font-size:15px;font-weight:600}ul{list-style:none}
+button{font:inherit;color:inherit;background:var(--raised);border:0;border-radius:3px;cursor:pointer}
+button:hover:not(:disabled){background:#2b3236}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button:disabled{color:var(--dim);cursor:default}
+.dim{color:var(--dim)}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+header{display:flex;align-items:center;gap:20px;min-height:56px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+#status{min-width:130px;text-align:center;font-weight:600;padding:7px 14px;border-radius:3px;background:var(--raised);color:var(--dim)}
+#status.ok{background:#1d3a2b;color:#a5e3c1}#status.attack{background:#b92f3a;color:#fff}
+main{display:grid;gap:1px;background:var(--line);grid-template-columns:minmax(0,1fr) 370px;min-height:calc(100vh - 57px)}
+section{background:var(--panel);padding:14px 18px}
+.left{display:grid;gap:1px;grid-template-rows:auto auto minmax(190px,1fr) minmax(150px,.7fr)}
+.kpis{display:grid;grid-template-columns:1.5fr 1.5fr 1fr 1fr 1fr;padding:0}
+.kpi{padding:12px 18px}.kpi+.kpi{border-left:1px solid var(--line)}.kpi span{display:block;font-size:13px;color:var(--dim)}
+.kpi b{font-size:26px;font-weight:600;line-height:1.2}.kpi.big b{font-size:44px;line-height:1.05}
+.path{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr 30px 1fr 30px 1fr;align-items:center}
+.node{border:1px solid #434b51;border-radius:4px;background:var(--raised);padding:9px 8px;text-align:center}
+.node b{display:block;font-weight:600}.node span{font-size:13px;color:var(--dim)}
+.node.off{opacity:.55;border-style:dashed}.node.hit{border-color:var(--bad);background:#3a2023}.node.hit span{color:#ffb3ba}
+.wire{height:2px;background:#3d454b}.wire.on{background:var(--good)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1px}.two section,.wide{display:flex;flex-direction:column}
+.plot{flex:1;position:relative;min-height:120px;margin-top:6px}.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.plot text{fill:var(--dim);font-size:12px}
+.tip{position:absolute;pointer-events:none;background:#22272b;border:1px solid #3c4349;border-radius:3px;padding:3px 8px;font-size:13px;white-space:nowrap;display:none}
+aside{display:grid;gap:1px;grid-template-rows:auto minmax(170px,1fr) minmax(120px,.8fr)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.attacks button{padding:6px 10px;text-align:left;line-height:1.35}
+.attacks button span{display:block;font-size:13px;color:var(--dim)}
+table{width:100%;margin-top:10px;font-size:14px;border-collapse:collapse}td{padding:5px 0;border-top:1px solid var(--line)}td:first-child{color:var(--dim);width:42%}
+#result{min-height:21px;margin-top:8px;font-size:14px}
+.list{overflow:auto;display:flex;flex-direction:column}.list ul{flex:1 1 0;overflow:auto;margin-top:6px}
+#alerts li{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#alerts b{color:var(--bad);font-weight:600}#alerts b.held{color:var(--warn)}#alerts time{color:var(--dim);font-size:13px}#alerts p{grid-column:1/-1;color:#c9cdd0;overflow-wrap:anywhere}
+#log{font:12.5px/1.65 "IBM Plex Mono",Consolas,monospace;overflow-wrap:anywhere}#log time{color:var(--dim)}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}.two,.path{grid-template-columns:1fr}.wire{height:14px;width:2px;margin:auto}.left{grid-template-rows:none}.plot{min-height:170px}.list ul{flex-basis:220px}}
+@media(min-width:1700px){body{font-size:18px}h2{font-size:18px}.kpi.big b{font-size:60px}.kpi b{font-size:34px}.kpi span,.node span,.attacks button span{font-size:16px}main{grid-template-columns:minmax(0,1fr) 460px}#alerts li,table{font-size:17px}#log{font-size:15px}.plot text{font-size:14px}}
+nav{display:flex;gap:4px;flex:1}nav button,nav a{padding:8px 14px;border-radius:3px;background:none;color:var(--dim);text-decoration:none}
+nav button:hover,nav a:hover{background:var(--raised)!important;color:var(--ink)}nav [aria-pressed=true]{background:var(--raised);color:var(--ink);font-weight:600}nav a:focus-visible{outline:2px solid var(--blue)}
+#stage{display:none;position:relative;overflow:hidden;padding:0;min-height:420px}#stage canvas{position:absolute;inset:0;touch-action:none}
+.tag3{position:absolute;left:0;top:0;padding:4px 10px;border-radius:4px;background:#0e1011e6;border:1px solid #434b52;font-size:14px;line-height:1.35;white-space:nowrap;text-align:center}
+div.tag3{pointer-events:none}.tag3 b,.tag3 span{display:block}.tag3 span{font-size:13px;color:var(--dim)}button.tag3{border-color:var(--blue)}.tag3.bad{border-color:var(--bad);background:#3a2023f2}.tag3.bad span{color:#ffb3ba}
+#reset3{position:absolute;right:12px;bottom:12px;padding:8px 14px;z-index:1}#msg3{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+#nodered{display:none;padding:0;flex-direction:column}#nodered p{padding:8px 18px;display:flex;justify-content:space-between;gap:12px;color:var(--dim)}#nodered a{color:var(--blue)}#nodered iframe{flex:1;width:100%;border:0;background:#fff}
+body[data-view=scene] .path,body[data-view=scene] .two,body[data-view=scene] .wide{display:none}body[data-view=scene] .left{grid-template-rows:auto minmax(420px,1fr)}body[data-view=scene] #stage{display:block}
+body[data-view=nodered] main{grid-template-columns:minmax(0,1fr)}body[data-view=nodered] aside,body[data-view=nodered] .left>:not(#nodered){display:none}body[data-view=nodered] .left{grid-template-rows:1fr}body[data-view=nodered] #nodered{display:flex}
+@media(max-width:1000px){header{flex-wrap:wrap;padding:10px 16px;gap:10px}nav{order:3;flex-basis:100%;overflow:auto}}
+</style></head><body>
+<header><h1>SHADOWHUNTER</h1>
+ <nav aria-label="Views"><button data-v="main" aria-pressed="true">Dashboard</button><button data-v="scene" aria-pressed="false">3D view</button><button data-v="nodered" aria-pressed="false">Node-RED</button><a id="grafana" target="_blank" rel="noopener">Grafana</a></nav><span id="fresh" class="dim"></span><span id="status" role="status">Connecting</span></header>
+<main>
+ <div class="left">
+  <section class="kpis">
+   <div class="kpi big"><span>Temperature</span><b id="temp">No data</b><span id="temp2"></span></div>
+   <div class="kpi big"><span>Humidity</span><b id="hum">No data</b><span id="hum2"></span></div>
+   <div class="kpi"><span>Messages delivered</span><b id="delivered">0</b></div>
+   <div class="kpi"><span>Attempts blocked</span><b id="blocked">0</b></div>
+   <div class="kpi"><span>Alerts</span><b id="nalerts">0</b></div>
+  </section>
+  <section class="path">
+   <div class="node" id="n1"><b>ESP32 sensors</b><span></span></div><div class="wire" id="w1"></div>
+   <div class="node" id="n2"><b>Mutual TLS</b><span></span></div><div class="wire" id="w2"></div>
+   <div class="node" id="n3"><b>Gateway broker</b><span></span></div><div class="wire" id="w3"></div>
+   <div class="node" id="n5"><b>Mobius platform</b><span></span></div><div class="wire" id="w4"></div>
+   <div class="node" id="n4"><b>Detection</b><span></span></div>
+  </section>
+  <div class="two">
+   <section><h2>Temperature (°C), last 3 minutes</h2><div class="plot" id="ctemp"></div></section>
+   <section><h2>Humidity (%), last 3 minutes</h2><div class="plot" id="chum"></div></section>
+  </div>
+  <section id="stage" aria-label="Live 3D view. Drag to turn it."><div id="msg3">Loading the 3D view</div><button id="reset3">Reset view</button></section>
+  <section id="nodered"><p>Sign in with your Node-RED account<a id="nrlink" target="_blank" rel="noopener">Open in a new tab</a></p></section>
+  <section class="wide"><h2>Messages in 10 seconds, last 2 minutes</h2><div class="plot" id="crate"></div></section>
+ </div>
+ <aside>
+  <section class="attacks"><h2>Attacks</h2>
+   <div class="grid"><button data-a="unknown">Unknown client<span>No certificate</span></button>
+   <button data-a="revoked">Stolen device<span>Revoked certificate</span></button>
+   <button data-a="identity">Fake app identity<span>Mobius</span></button>
+   <button data-a="rules">Access rule change<span>Mobius</span></button>
+   <button data-a="update-fake">Fake update<span>Attacker's key</span></button>
+   <button data-a="update-changed">Changed update<span>Edited file</span></button>
+   <button data-a="update-old">Old update<span>Older version</span></button>
+   <button data-a="update-real">Real update<span>Signed by us</span></button></div>
+   <p id="result" class="dim" aria-live="polite"></p>
+   <table><tr><td>BOOT, 1 press</td><td>Impossible reading</td></tr><tr><td>BOOT, 2 presses</td><td>Wrong topic</td></tr><tr><td>BOOT, 3 presses</td><td>Message flood</td></tr><tr><td>BOOT, hold</td><td>Back to normal</td></tr></table>
+  </section>
+  <section class="list"><h2>Alerts</h2><ul id="alerts"></ul></section>
+  <section class="list"><h2>Gateway log</h2><ul id="log"></ul></section>
+ </aside>
+</main>
+<script>
+let scene=null,state=null;
+const MAIN='sensor01',$=i=>document.getElementById(i),clock=t=>new Date(t*1000).toLocaleTimeString('en-GB');
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v);
+/* One series per chart. points: [time, value, flagged] */
+function chart(id,points,o){
+  const box=$(id),W=box.clientWidth,H=box.clientHeight,L=38,R=12,T=8,B=20;
+  let svg=box.querySelector('svg'),tip=box.querySelector('.tip');
+  if(!svg){svg=el('svg',{role:'img','aria-label':o.label});tip=document.createElement('div');tip.className='tip';box.append(svg,tip);
+    svg.onpointermove=e=>{box._x=e.offsetX;hover(box)};svg.onpointerleave=()=>{box._x=null;hover(box)}}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.replaceChildren();
+  const vals=points.map(p=>p[1]);let lo=o.min??Math.floor(Math.min(...vals,Infinity)-1),hi=Math.max(o.floor??-Infinity,Math.ceil(Math.max(...vals,-Infinity)+1));
+  if(!isFinite(lo)||!isFinite(hi)){svg.append(el('text',{x:L,y:H/2},'No data'));box._pts=[];return}
+  if(hi-lo<4){hi=lo+4}
+  const x=t=>L+(t-(o.now-o.span))/o.span*(W-L-R),y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const raw=(hi-lo)/3,mag=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].map(k=>k*mag).find(k=>k>=raw));
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'#262b2f'}),el('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},v))}
+  svg.append(el('text',{x:L,y:H-3},`${o.span/60} min ago`),el('text',{x:W-R,y:H-3,'text-anchor':'end'},'Now'));
+  if(o.limit!=null&&o.limit<=hi){svg.append(el('line',{x1:L,x2:W-R,y1:y(o.limit),y2:y(o.limit),stroke:css('--warn'),'stroke-dasharray':'5 5'}),el('text',{x:L+4,y:y(o.limit)-6},`Alert above ${o.limit}`))}
+  let d='',prev=null;for(const p of points){d+=(prev!=null&&p[0]-prev<=(o.gap||1e9)?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1);prev=p[0]}
+  svg.append(el('path',{d,fill:'none',stroke:css('--blue'),'stroke-width':2,'stroke-linejoin':'round'}));
+  for(const p of points)if(p[2])svg.append(el('circle',{cx:x(p[0]),cy:y(p[1]),r:5,fill:css('--bad'),stroke:css('--panel'),'stroke-width':2}));
+  const z=points.at(-1);if(z)svg.append(el('circle',{cx:x(z[0]),cy:y(z[1]),r:4,fill:z[2]?css('--bad'):css('--blue')}));
+  svg.append(el('line',{class:'cross',y1:T,y2:H-B,stroke:'#59626a',visibility:'hidden'}));
+  box._pts=points.map(p=>({px:x(p[0]),py:y(p[1]),text:`${clock(p[0])}   ${p[1]} ${o.unit}`}));hover(box);
+}
+function hover(box){const tip=box.querySelector('.tip'),c=box.querySelector('.cross');if(!c)return;
+  if(box._x==null||!box._pts.length){tip.style.display='none';c.setAttribute('visibility','hidden');return}
+  const p=box._pts.reduce((a,b)=>Math.abs(b.px-box._x)<Math.abs(a.px-box._x)?b:a);
+  c.setAttribute('x1',p.px);c.setAttribute('x2',p.px);c.setAttribute('visibility','visible');
+  tip.textContent=p.text;tip.style.display='block';tip.style.left=Math.min(p.px+10,box.clientWidth-tip.offsetWidth)+'px';tip.style.top=Math.max(0,p.py-34)+'px'}
+const node=(i,text,on,hit)=>{$('n'+i).className='node'+(hit?' hit':on?'':' off');$('n'+i).querySelector('span').textContent=text};
+const item=(tag,parts)=>{const e=document.createElement(tag);for(const[t,c,x]of parts){const k=document.createElement(t);if(c)k.className=c;k.textContent=x;e.append(k,' ')}return e};
+function draw(s){
+  state=s;if(scene)scene.update(s);
+  const d=s.devices[MAIN],on=!!d&&d.online,hw=on&&d.hardware;
+  const recent=s.alerts.filter(a=>s.now-a.last<12),has=(...r)=>recent.some(a=>r.includes(a.rule));
+  $('status').className=!s.broker?'':s.attack?'attack':on?'ok':'';
+  $('status').textContent=!s.broker?'Broker offline':s.attack?'Under attack':on?'Secure':'No sensor';
+  const ago=x=>Math.max(0,Math.round(s.now-x.last)),sim=s.devices.sensor02b;
+  $('fresh').textContent=(d?`${MAIN} last seen ${ago(d)} s ago`:'Waiting for the first reading')+(sim?`, sensor02b (simulated) ${sim.online?ago(sim)+' s ago':'offline'}`:'');
+  $('temp').textContent=on&&d.temp!=null?d.temp.toFixed(1)+' °C':'No data';
+  $('hum').textContent=on&&d.humidity!=null?d.humidity.toFixed(1)+' %':'No data';
+  $('temp2').textContent=on&&d.temp2!=null?`Second sensor ${d.temp2.toFixed(1)} °C`:'Second sensor: no data';
+  $('hum2').textContent=on&&d.humidity2!=null?`Second sensor ${d.humidity2.toFixed(1)} %`:'Second sensor: no data';
+  for(const k of['delivered','blocked'])$(k).textContent=s[k].toLocaleString('en-GB');
+  $('nalerts').textContent=s.alerts.length;$('nalerts').className=s.alerts.length?'bad':'';
+  node(1,!on?'Offline':hw?(d.fw?`Version ${d.fw}, `:'Live, ')+`WiFi ${d.rssi} dBm`:'Simulated sensor',on,has('impossible-value','message-flood','device-offline','sensor-mismatch','bad-update'));
+  const tls=has('no-certificate','revoked-certificate','tls-failure');
+  node(2,tls?'Attacker refused':on?'Certificate checked':'Waiting',on,tls);
+  node(3,has('topic-violation')?'Topic blocked':s.broker?'Topic rules active':'Offline',s.broker,has('topic-violation'));
+  node(5,has('fake-app-identity','platform-denied','platform-no-certificate')?'Request refused':has('access-rules-changed')?'Rules changed':s.platform?`${s.stored} readings stored`:on&&d.problem?`Not stored, ${d.problem}`:'No new readings',s.platform,has('fake-app-identity','platform-denied','platform-no-certificate','access-rules-changed'));
+  $('w4').className='wire'+(s.platform?' on':'');
+  node(4,recent[0]?recent[0].title:'Watching',s.broker,!!recent.length);
+  $('w1').className=$('w2').className='wire'+(on?' on':'');$('w3').className='wire'+(s.broker?' on':'');
+  const pts=d?d.points:[];
+  chart('ctemp',pts.map(p=>[p[0],p[1],p[3]]),{now:s.now,span:180,gap:15,unit:'°C',label:'Temperature over the last 3 minutes'});
+  chart('chum',pts.filter(p=>p[2]!=null).map(p=>[p[0],p[2]]),{now:s.now,span:180,gap:15,unit:'%',label:'Humidity over the last 3 minutes'});
+  chart('crate',d?d.rates:[],{now:s.now,span:120,min:0,floor:s.limit+4,limit:s.limit,unit:'messages',label:'Messages in 10 seconds'});
+  $('alerts').replaceChildren(...(s.alerts.length?s.alerts.map(a=>item('li',[['b',a.blocked?'held':'',a.title+(a.count>1?` (${a.count})`:'')],['time','',clock(a.at)],['p','',`${a.blocked?'Blocked':'Detected'}. ${a.source}. ${a.detail}`]])):[item('li',[['span','dim','No alerts']])]));
+  $('log').replaceChildren(...s.log.map(l=>item('li',[['time','',clock(l.at)],['span',l.tone,l.text]])));
+}
+async function poll(){try{const r=await fetch('/api/state',{signal:AbortSignal.timeout(4000)});draw(await r.json())}catch{$('status').className='';$('status').textContent='Dashboard offline'}setTimeout(poll,1000)}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const all=document.querySelectorAll('[data-a]');all.forEach(x=>x.disabled=true);$('result').className='dim';$('result').textContent=b.dataset.a.startsWith('update')?'Offered. The board is checking it':'Running';
+  try{const r=await(await fetch('/api/attack/'+b.dataset.a,{method:'POST',headers:{'X-Shadowhunter':'1'}})).json();$('result').textContent=r.text;$('result').className=r.ok?'good':'bad'}catch{$('result').textContent='No answer from the gateway';$('result').className='bad'}
+  all.forEach(x=>x.disabled=false)});
+/* Views. The 3D code and Node-RED load only when they are first opened. */
+const NODERED=`http://${location.hostname}:1880/#flow/tab_lab7`,GRAFANA=`http://${location.hostname}:3000/d/grp9-soc/shadowhunter-soc?orgId=1&refresh=5s`;
+$('grafana').href=GRAFANA;$('nrlink').href=NODERED;
+let loading=null;
+const load=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e)});
+async function view(v){
+  document.body.dataset.view=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  if(v==='nodered'&&!$('nodered').querySelector('iframe')){const f=document.createElement('iframe');f.title='Node-RED';f.src=NODERED;$('nodered').append(f)}
+  if(v==='scene'&&!loading){loading=(async()=>{try{await load('/three.min.js');await load('/OrbitControls.js');await load('/scene.js');
+    scene=liveScene($('stage'),a=>a==='grafana'?window.open(GRAFANA,'_blank','noopener'):(location.hash='nodered'));$('msg3').remove();$('reset3').onclick=()=>scene.home();if(state)scene.update(state)}
+    catch(e){console.error(e);$('msg3').textContent='The 3D view could not start in this browser'}})()}
+  if(loading)await loading;if(scene)scene.show(document.body.dataset.view==='scene');
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+const fromHash=()=>view(['scene','nodered'].includes(location.hash.slice(1))?location.hash.slice(1):'main');
+addEventListener('hashchange',fromHash);fromHash();
+poll();
+</script></body></html>

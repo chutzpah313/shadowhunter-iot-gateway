@@ -1,0 +1,23 @@
+Lab 5A groups, simulated bulbs, separate Mobius 3.0.1 on MySQL 8.4 2026-12-31 05:54:17 UTC
+ok    bulb1 registers (5 creations)                           2001 2001 2001 2001 2001  
+ok    bulb2 registers (5 creations)                           2001 2001 2001 2001 2001  
+ok    user app registers                                      2001 
+ok    creates group grpStatus                                 2001 
+ok    creates group grpControl                                2001 
+ok    creates group grpLatest                                 2001 
+ok    one request reads both status containers                2000 2000 
+ok    one request reads both latest values                    off off 
+ok    one group command switches all on                       2001 2001 
+ok    both bulbs are on                                       on on 
+ok    latest values through the group                         on on 
+
+After bulb2 adds its access rule
+ok    bulb2 creates the rule                                  2001 
+ok    bulb2 protects control                                  2004 
+ok    bulb2 protects status                                   2004 
+ok    intruder tries to switch bulb2 off directly             4103 
+ok    user app group command still reaches both               2001 2001 
+ok    both bulbs are off                                      off off 
+note  intruder sends the group command: answer 2000, members [2001 4103], bulbs now: on off
+ok    bulb2 stayed off when the intruder used the group       off 
+18 of 18 as expected
