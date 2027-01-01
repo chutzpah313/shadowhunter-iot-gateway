@@ -1,0 +1,163 @@
+Mobius resources 2026-12-31 05:16:26 UTC
+resource                                    type          access rule
+Mobius                                      CSE           none
+Mobius/acp-sensor01                         ACP           none
+Mobius/acp-sensor02b                        ACP           none
+Mobius/acp-telemetry                        ACP           none
+Mobius/acp-telemetry/sec-watch-acp          subscription  none
+Mobius/bridge                               AE            /Mobius/acp-bridge
+Mobius/dashboard                            AE            /Mobius/acp-dashboard
+Mobius/sensor01                             AE            /Mobius/acp-sensor01
+Mobius/sensor01/config                      container     /Mobius/acp-sensor01
+Mobius/sensor01/telemetry                   container     /Mobius/acp-telemetry
+Mobius/sensor02b                            AE            /Mobius/acp-sensor02b
+Mobius/sensor02b/telemetry                  container     /Mobius/acp-telemetry
+
+--- Mobius/acp-telemetry
+{
+ "m2m:acp": {
+  "pi": "5-2026122210141733700001000",
+  "ri": "1-202612221016376330000i000",
+  "ty": 1,
+  "ct": "20261222T101637",
+  "rn": "acp-telemetry",
+  "lt": "20261223T081151",
+  "et": "20991231T235959",
+  "pv": {
+   "acr": [
+    {
+     "acor": [
+      "Cbridge"
+     ],
+     "acop": 1
+    },
+    {
+     "acor": [
+      "Cdashboard"
+     ],
+     "acop": 34
+    },
+    {
+     "acor": [
+      "CAdmin"
+     ],
+     "acop": 63
+    }
+   ]
+  },
+  "pvs": {
+   "acr": [
+    {
+     "acor": [
+      "CAdmin"
+     ],
+     "acop": 63
+    }
+   ]
+  }
+ }
+}
+
+--- Mobius/acp-sensor01
+{
+ "m2m:acp": {
+  "pi": "5-2026122210141733700001000",
+  "ri": "1-202612221016376610000h000",
+  "ty": 1,
+  "ct": "20261222T101637",
+  "rn": "acp-sensor01",
+  "lt": "20261222T101637",
+  "et": "20991231T235959",
+  "pv": {
+   "acr": [
+    {
+     "acor": [
+      "Csensor01"
+     ],
+     "acop": 2
+    },
+    {
+     "acor": [
+      "CAdmin"
+     ],
+     "acop": 63
+    }
+   ]
+  },
+  "pvs": {
+   "acr": [
+    {
+     "acor": [
+      "CAdmin"
+     ],
+     "acop": 63
+    }
+   ]
+  }
+ }
+}
+
+--- Mobius/acp-telemetry/sec-watch-acp
+{
+ "m2m:sub": {
+  "pi": "1-202612221016376330000i000",
+  "ri": "23-202612221016376920000i000",
+  "ty": 23,
+  "ct": "20261222T101637",
+  "rn": "sec-watch-acp",
+  "lt": "20261222T101637",
+  "et": "20991231T235959",
+  "enc": {
+   "net": [
+    1,
+    2
+   ]
+  },
+  "exc": 100,
+  "nu": [
+   "http://192.0.2.10:1880/onem2m/notify",
+   "http://192.0.2.10:8090/onem2m/notify"
+  ],
+  "nct": 1,
+  "cr": "CAdmin"
+ }
+}
+
+--- Mobius/acp-sensor02b
+{
+ "m2m:acp": {
+  "pi": "5-2026122210141733700001000",
+  "ri": "1-202612221101136670000i000",
+  "ty": 1,
+  "ct": "20261222T110113",
+  "rn": "acp-sensor02b",
+  "lt": "20261222T110113",
+  "et": "20991231T235959",
+  "pv": {
+   "acr": [
+    {
+     "acor": [
+      "Csensor02b"
+     ],
+     "acop": 2
+    },
+    {
+     "acor": [
+      "CAdmin"
+     ],
+     "acop": 63
+    }
+   ]
+  },
+  "pvs": {
+   "acr": [
+    {
+     "acor": [
+      "CAdmin"
+     ],
+     "acop": 63
+    }
+   ]
+  }
+ }
+}

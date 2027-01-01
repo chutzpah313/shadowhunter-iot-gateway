@@ -1,0 +1,49 @@
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), allow (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.0.2.1               # SSH, admin laptop
+8090/tcp                   ALLOW IN    192.0.2.1               # Dashboard, admin laptop
+8883/tcp                   ALLOW IN    192.0.2.1               # MQTT over TLS, boards come through the laptop
+1880,8090,8883/tcp         ALLOW IN    172.16.0.0/12              # Node-RED and Mobius containers
+Anywhere on cni0           ALLOW IN    Anywhere                   # MicroK8s internal
+Anywhere on flannel.1      ALLOW IN    Anywhere                   # MicroK8s internal
+Anywhere on vxlan.calico   ALLOW IN    Anywhere                  
+Anywhere on cali+          ALLOW IN    Anywhere                  
+Anywhere (v6) on cni0      ALLOW IN    Anywhere (v6)              # MicroK8s internal
+Anywhere (v6) on flannel.1 ALLOW IN    Anywhere (v6)              # MicroK8s internal
+Anywhere (v6) on vxlan.calico ALLOW IN    Anywhere (v6)             
+Anywhere (v6) on cali+     ALLOW IN    Anywhere (v6)             
+
+Anywhere                   ALLOW OUT   Anywhere on vxlan.calico  
+Anywhere                   ALLOW OUT   Anywhere on cali+         
+Anywhere (v6)              ALLOW OUT   Anywhere (v6) on vxlan.calico
+Anywhere (v6)              ALLOW OUT   Anywhere (v6) on cali+    
+
+--- Docker's own chain ---
+-N DOCKER-USER
+-A DOCKER-USER -i ens33 -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+-A DOCKER-USER -s 192.0.2.1/32 -i ens33 -j RETURN
+-A DOCKER-USER -i ens33 -m limit --limit 10/min -j LOG --log-prefix "[UFW BLOCK] docker "
+-A DOCKER-USER -i ens33 -j DROP
+-A DOCKER-USER -j RETURN
+
+--- SSH settings before hardening ---
+kbdinteractiveauthentication no
+logingracetime 120
+maxauthtries 6
+passwordauthentication yes
+permitrootlogin without-password
+x11forwarding yes
+
+--- SSH settings after hardening ---
+allowgroups sudo
+kbdinteractiveauthentication no
+logingracetime 30
+maxauthtries 3
+passwordauthentication no
+permitrootlogin no
+x11forwarding no

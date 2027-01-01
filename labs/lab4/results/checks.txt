@@ -1,0 +1,9 @@
+ok     firewall is on, default deny
+ok     broker answers on 8883
+ok     bridge runs as user bridge: bridge /usr/bin/python3 -u /opt/bridge/bridge.py
+ok     bridge stores readings in Mobius
+ok     SSH with a password is refused: labadmin@127.0.0.1: Permission denied (publickey).
+ok     auditor cannot use sudo: sudo: a password is required
+ok     auditor can read logs
+ok     auditor cannot read the bridge's key
+ok     fail2ban watches SSH

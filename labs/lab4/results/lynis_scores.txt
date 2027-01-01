@@ -1,0 +1,22 @@
+== before hardening
+[ Lynis 3.1.6 ]
+  Program version:           3.1.6
+  -[ Lynis 3.1.6 Results ]-
+  Warnings (3):
+  Suggestions (46):
+  Hardening index : 60 [############        ]
+  Tests performed : 264
+  - Firewall               [V]
+  Lynis 3.1.6
+
+== after hardening
+[ Lynis 3.1.6 ]
+  Program version:           3.1.6
+  -[ Lynis 3.1.6 Results ]-
+  Warnings (3):
+  Suggestions (45):
+  Hardening index : 63 [############        ]
+  Tests performed : 264
+  - Firewall               [V]
+  Lynis 3.1.6
+

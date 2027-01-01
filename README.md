@@ -82,6 +82,7 @@ To build the real testbed, follow the [setup guide](docs/setup.md).
 | [`monitoring/`](monitoring/) | Node-RED, InfluxDB, Grafana and the log shipper |
 | [`scada/`](scada/) | Main dashboard |
 | [`dashboard/`](dashboard/) | Earlier dashboard, kept as a backup |
+| [`labs/`](labs/) | Course labs 1 to 7 with what was done, results and limits |
 | [`evidence/`](evidence/) | Test summary and saved outputs |
 | [`docs/`](docs/) | Guides and figures |
 
@@ -94,6 +95,7 @@ To build the real testbed, follow the [setup guide](docs/setup.md).
 | [Demo](docs/demo.md) | Run the attacks and the revocation drill |
 | [Security](docs/security.md) | See the controls, proof and remaining risks |
 | [Testing](docs/testing.md) | Know what each test needs and changes |
+| [Course labs](labs/README.md) | Follow the work from the insecure baseline to the final system |
 
 ## Known limits
 

@@ -1,0 +1,13 @@
+Firewall test 2026-12-31 13:45: packets sent from the laptop with the source address 192.0.2.50, which is not the admin laptop.
+Port scan replies cannot reach a made-up address, so the proof is the gateway's own firewall log below.
+All eight ports were tried and all eight were blocked.
+
+time (UTC)       from            to port
+Dec 31 05:45:36  192.0.2.50   80
+Dec 31 05:45:38  192.0.2.50   22
+Dec 31 05:45:40  192.0.2.50   25000
+Dec 31 05:45:42  192.0.2.50   1880
+Dec 31 05:45:44  192.0.2.50   3000
+Dec 31 05:45:46  192.0.2.50   8883
+Dec 31 05:45:48  192.0.2.50   8090
+Dec 31 05:45:50  192.0.2.50   8443

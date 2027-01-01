@@ -1,0 +1,1893 @@
+{
+ "version": "2.2.0",
+ "summary": {
+  "title": "SHADOWHUNTER threat model",
+  "owner": "Group 9",
+  "description": "IIB20804 Mini Project Milestone 2. State of 23 December 2026. A threat with two STRIDE letters is listed once for each letter.",
+  "id": 0
+ },
+ "detail": {
+  "contributors": [
+   {
+    "name": "Group 9"
+   }
+  ],
+  "diagrams": [
+   {
+    "id": 0,
+    "title": "SHADOWHUNTER data flow diagram",
+    "diagramType": "STRIDE",
+    "description": "",
+    "placeholder": "",
+    "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+    "version": "2.2.0",
+    "cells": [
+     {
+      "id": "8840c0ab-0e8e-592b-b17e-3fc4a1ff6347",
+      "shape": "trust-boundary-box",
+      "position": {
+       "x": 20,
+       "y": 40
+      },
+      "size": {
+       "width": 300,
+       "height": 440
+      },
+      "zIndex": -1,
+      "attrs": {
+       "label": {
+        "text": "TB1 Lab room"
+       }
+      },
+      "data": {
+       "type": "tm.BoundaryBox",
+       "name": "TB1 Lab room",
+       "description": "",
+       "isTrustBoundary": true,
+       "hasOpenThreats": false
+      }
+     },
+     {
+      "id": "ef3ea023-d810-5b88-8297-795958e0f739",
+      "shape": "trust-boundary-box",
+      "position": {
+       "x": 360,
+       "y": 40
+      },
+      "size": {
+       "width": 200,
+       "height": 440
+      },
+      "zIndex": -1,
+      "attrs": {
+       "label": {
+        "text": "TB2 Laptop, WiFi"
+       }
+      },
+      "data": {
+       "type": "tm.BoundaryBox",
+       "name": "TB2 Laptop, WiFi",
+       "description": "",
+       "isTrustBoundary": true,
+       "hasOpenThreats": false
+      }
+     },
+     {
+      "id": "158c556b-0b89-581e-9755-1dda9d9b4091",
+      "shape": "trust-boundary-box",
+      "position": {
+       "x": 600,
+       "y": 40
+      },
+      "size": {
+       "width": 880,
+       "height": 760
+      },
+      "zIndex": -1,
+      "attrs": {
+       "label": {
+        "text": "TB3 Gateway VM"
+       }
+      },
+      "data": {
+       "type": "tm.BoundaryBox",
+       "name": "TB3 Gateway VM",
+       "description": "",
+       "isTrustBoundary": true,
+       "hasOpenThreats": false
+      }
+     },
+     {
+      "id": "e239d855-c6aa-56f1-80fe-1ec664c4b58b",
+      "shape": "trust-boundary-box",
+      "position": {
+       "x": 1090,
+       "y": 80
+      },
+      "size": {
+       "width": 370,
+       "height": 230
+      },
+      "zIndex": -1,
+      "attrs": {
+       "label": {
+        "text": "TB4 oneM2M platform"
+       }
+      },
+      "data": {
+       "type": "tm.BoundaryBox",
+       "name": "TB4 oneM2M platform",
+       "description": "",
+       "isTrustBoundary": true,
+       "hasOpenThreats": false
+      }
+     },
+     {
+      "id": "5b808ead-9033-51b7-b224-cdeaa80cf382",
+      "shape": "process",
+      "position": {
+       "x": 110,
+       "y": 130
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P1 ESP32 sensor01"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P1 ESP32 sensor01",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "5cb73404-4637-5c7b-a259-e5334ec3c7e7",
+         "title": "TH-03 A rogue client or another device publishes a false reading as sensor01",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Spoofing",
+         "description": "A rogue client or another device publishes a false reading as sensor01. Before: 4 x 4 = 16 High. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. One certificate per device, topic tied to its name. Status: Partly controlled. Cross-topic writes denied. The old simulated sensor01 certificate is still valid.",
+         "modelType": "STRIDE",
+         "number": 5,
+         "score": "8"
+        },
+        {
+         "id": "0a9f481c-2e32-5215-a085-a69bb0bba77c",
+         "title": "TH-03 A rogue client or another device publishes a false reading as sensor01",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Tampering",
+         "description": "A rogue client or another device publishes a false reading as sensor01. Before: 4 x 4 = 16 High. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. One certificate per device, topic tied to its name. Status: Partly controlled. Cross-topic writes denied. The old simulated sensor01 certificate is still valid.",
+         "modelType": "STRIDE",
+         "number": 6,
+         "score": "8"
+        },
+        {
+         "id": "25bdba54-7305-5471-af2e-979c956c3250",
+         "title": "TH-12 A changed or old firmware version is installed on the board",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Tampering",
+         "description": "A changed or old firmware version is installed on the board. Before: 3 x 4 = 12 Medium. Now: 3 x 4 = 12 Medium. MTSFB code T-Sec-2.",
+         "mitigation": "Reduce. Signed updates with rollback protection. Status: Open. Being built. No board test result when this was written.",
+         "modelType": "STRIDE",
+         "number": 19,
+         "score": "12"
+        },
+        {
+         "id": "93aa9648-ddd4-572e-97f0-d7a0f06c9c78",
+         "title": "TH-12 A changed or old firmware version is installed on the board",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Elevation of privilege",
+         "description": "A changed or old firmware version is installed on the board. Before: 3 x 4 = 12 Medium. Now: 3 x 4 = 12 Medium. MTSFB code T-Sec-2.",
+         "mitigation": "Reduce. Signed updates with rollback protection. Status: Open. Being built. No board test result when this was written.",
+         "modelType": "STRIDE",
+         "number": 20,
+         "score": "12"
+        },
+        {
+         "id": "7140552e-cf8e-5753-8d3a-95e7b31e3c3a",
+         "title": "TH-13 A stolen board gives up its private key and WiFi password",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Spoofing",
+         "description": "A stolen board gives up its private key and WiFi password. Before: 3 x 4 = 12 Medium. Now: 3 x 3 = 9 Low. MTSFB code T-Sec-2.",
+         "mitigation": "Reduce. Revoke at once. Flash encryption in a real product. Status: Partly controlled. Revocation rehearsed. Flash is not encrypted.",
+         "modelType": "STRIDE",
+         "number": 22,
+         "score": "9"
+        },
+        {
+         "id": "e8183205-1848-5f88-8a6a-54b7b59b93c5",
+         "title": "TH-16 Someone warms or covers the sensor so it reports a false value",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Tampering",
+         "description": "Someone warms or covers the sensor so it reports a false value. Before: 3 x 3 = 9 Low. Now: 3 x 2 = 6 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Compare two sensors. Keep the room supervised. Status: Partly controlled. Rule passes its software test. Not yet tried by warming the real sensor.",
+         "modelType": "STRIDE",
+         "number": 27,
+         "score": "6"
+        }
+       ],
+       "hasOpenThreats": true,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": false,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "4d2cabbb-75e5-58ac-a334-0f1667592e57",
+      "shape": "store",
+      "position": {
+       "x": 80,
+       "y": 370
+      },
+      "size": {
+       "width": 160,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "D1 Board flash"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Store",
+       "name": "D1 Board flash",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "c9735927-fb99-5d15-8d3a-9c9539a86b07",
+         "title": "TH-13 A stolen board gives up its private key and WiFi password",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Information disclosure",
+         "description": "A stolen board gives up its private key and WiFi password. Before: 3 x 4 = 12 Medium. Now: 3 x 3 = 9 Low. MTSFB code T-Sec-2.",
+         "mitigation": "Reduce. Revoke at once. Flash encryption in a real product. Status: Partly controlled. Revocation rehearsed. Flash is not encrypted.",
+         "modelType": "STRIDE",
+         "number": 21,
+         "score": "9"
+        }
+       ],
+       "hasOpenThreats": true,
+       "isALog": false,
+       "storesCredentials": true,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesInventory": false
+      }
+     },
+     {
+      "id": "ee9b053b-690f-5666-adaf-93e44e2853d7",
+      "shape": "process",
+      "position": {
+       "x": 410,
+       "y": 130
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P3 Relay"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P3 Relay",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": false,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "2ef1feb9-078e-57d3-b746-4e2ae01f22dc",
+      "shape": "process",
+      "position": {
+       "x": 660,
+       "y": 130
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P4 Mosquitto broker"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P4 Mosquitto broker",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "b01fc304-f546-5523-9971-307e252a1a26",
+         "title": "TH-01 A client with no identity subscribes to all topics and reads every reading",
+         "status": "Mitigated",
+         "severity": "Low",
+         "type": "Spoofing",
+         "description": "A client with no identity subscribes to all topics and reads every reading. Before: 4 x 3 = 12 Medium. Now: 1 x 3 = 3 Very Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Require a client certificate, no anonymous access. Status: Controlled. Refused in Lab 7 and again on the final build.",
+         "modelType": "STRIDE",
+         "number": 1,
+         "score": "3"
+        },
+        {
+         "id": "c10d9921-36dc-5ea3-9d91-351e1525f17e",
+         "title": "TH-01 A client with no identity subscribes to all topics and reads every reading",
+         "status": "Mitigated",
+         "severity": "Low",
+         "type": "Information disclosure",
+         "description": "A client with no identity subscribes to all topics and reads every reading. Before: 4 x 3 = 12 Medium. Now: 1 x 3 = 3 Very Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Require a client certificate, no anonymous access. Status: Controlled. Refused in Lab 7 and again on the final build.",
+         "modelType": "STRIDE",
+         "number": 2,
+         "score": "3"
+        },
+        {
+         "id": "1d5bff72-3cc6-5a65-8952-6b7438047963",
+         "title": "TH-09 A device floods the broker so real readings are delayed",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Denial of service",
+         "description": "A device floods the broker so real readings are delayed. Before: 4 x 3 = 12 Medium. Now: 3 x 3 = 9 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Detect the flood, limit the rate, revoke the device. Status: Partly controlled. Detected in Lab 7 in 55 s. The broker does not block it.",
+         "modelType": "STRIDE",
+         "number": 16,
+         "score": "9"
+        }
+       ],
+       "hasOpenThreats": true,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": false,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "8fbf330e-406d-573f-8238-f2208d15bf87",
+      "shape": "process",
+      "position": {
+       "x": 870,
+       "y": 130
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P5 Bridge"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P5 Bridge",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "c0636920-1543-5f67-acc9-e5c553f9708e",
+         "title": "TH-06 Private keys or the CA key are copied from the gateway",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Spoofing",
+         "description": "Private keys or the CA key are copied from the gateway. Before: 3 x 5 = 15 High. Now: 2 x 5 = 10 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Restrict files, move the CA key away, encrypt backups. Status: Partly controlled. Files are owner only. The CA key is still on the gateway and is not encrypted.",
+         "modelType": "STRIDE",
+         "number": 12,
+         "score": "10"
+        },
+        {
+         "id": "af3ab119-69e5-59ef-99e6-a9808e8d8dc3",
+         "title": "TH-07 An incomplete, impossible or old reading is stored",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Tampering",
+         "description": "An incomplete, impossible or old reading is stored. Before: 3 x 3 = 9 Low. Now: 2 x 3 = 6 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Check every field. Add a freshness window. Status: Partly controlled. Incomplete and impossible readings refused. An old valid reading is not detected.",
+         "modelType": "STRIDE",
+         "number": 13,
+         "score": "6"
+        }
+       ],
+       "hasOpenThreats": true,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": false,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "7c2b9495-d15c-5a2f-bf34-f1e16b3f82ce",
+      "shape": "process",
+      "position": {
+       "x": 1120,
+       "y": 130
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P6 nginx and Mobius"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P6 nginx and Mobius",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "7baafddb-dbb4-5036-93d9-290110cd4625",
+         "title": "TH-04 An unknown app reads or creates records in Mobius",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Spoofing",
+         "description": "An unknown app reads or creates records in Mobius. Before: 4 x 4 = 16 High. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Client certificate tied to X-M2M-Origin, deny by default. Status: Partly controlled. Access tests denied it. The admin certificate can act for any app.",
+         "modelType": "STRIDE",
+         "number": 7,
+         "score": "8"
+        },
+        {
+         "id": "ea4f960c-3b0d-54de-9860-dc76e7bac07c",
+         "title": "TH-04 An unknown app reads or creates records in Mobius",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Elevation of privilege",
+         "description": "An unknown app reads or creates records in Mobius. Before: 4 x 4 = 16 High. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Client certificate tied to X-M2M-Origin, deny by default. Status: Partly controlled. Access tests denied it. The admin certificate can act for any app.",
+         "modelType": "STRIDE",
+         "number": 8,
+         "score": "8"
+        },
+        {
+         "id": "d0a43e8e-7c36-539f-8ded-fa477fd4f4c2",
+         "title": "TH-15 A stolen super user name changes the access rules",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Elevation of privilege",
+         "description": "A stolen super user name changes the access rules. Before: 2 x 5 = 10 Medium. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Random name, owner only file, alarm on rule changes. Status: Partly controlled. Rule change raised an alert and was put back.",
+         "modelType": "STRIDE",
+         "number": 25,
+         "score": "8"
+        },
+        {
+         "id": "7d1a1465-55b4-5e73-a31c-265544885f38",
+         "title": "TH-15 A stolen super user name changes the access rules",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Tampering",
+         "description": "A stolen super user name changes the access rules. Before: 2 x 5 = 10 Medium. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Random name, owner only file, alarm on rule changes. Status: Partly controlled. Rule change raised an alert and was put back.",
+         "modelType": "STRIDE",
+         "number": 26,
+         "score": "8"
+        }
+       ],
+       "hasOpenThreats": true,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": true,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "62f65b25-4947-5a2c-834c-023af3023db5",
+      "shape": "store",
+      "position": {
+       "x": 1300,
+       "y": 150
+      },
+      "size": {
+       "width": 160,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "D2 Mobius database"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Store",
+       "name": "D2 Mobius database",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "b4655972-3561-5bbd-af74-6fd53546670e",
+         "title": "TH-10 Readings with a known place and time show when a room is used",
+         "status": "Mitigated",
+         "severity": "Low",
+         "type": "Information disclosure",
+         "description": "Readings with a known place and time show when a room is used. Before: 2 x 3 = 6 Low. Now: 2 x 2 = 4 Very Low. MTSFB code T-P-4.",
+         "mitigation": "Reduce. Neutral device names, no room or person fields. Status: Controlled. Payload fields checked in the code.",
+         "modelType": "STRIDE",
+         "number": 17,
+         "score": "4"
+        }
+       ],
+       "hasOpenThreats": false,
+       "isALog": false,
+       "storesCredentials": false,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesInventory": false
+      }
+     },
+     {
+      "id": "0c5abfb6-2322-5b4f-89e2-add1ea0952ba",
+      "shape": "process",
+      "position": {
+       "x": 660,
+       "y": 340
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P2 sensor02b (simulated)"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P2 sensor02b (simulated)",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": false,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "0217b6ef-ce92-50ff-bf92-13dd14863d54",
+      "shape": "store",
+      "position": {
+       "x": 850,
+       "y": 390
+      },
+      "size": {
+       "width": 160,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "D4 Security logs"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Store",
+       "name": "D4 Security logs",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "034f7285-94a5-53bd-b3b3-b76463208c20",
+         "title": "TH-08 Someone on the gateway deletes or edits logs to hide an attack",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Repudiation",
+         "description": "Someone on the gateway deletes or edits logs to hide an attack. Before: 3 x 4 = 12 Medium. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Limit log writers, copy logs to another host. Status: Partly controlled. Separate log shipper account. Logs stay on one machine.",
+         "modelType": "STRIDE",
+         "number": 14,
+         "score": "8"
+        },
+        {
+         "id": "986a0894-7033-5fd7-94ef-9e9bdf2a8cc3",
+         "title": "TH-08 Someone on the gateway deletes or edits logs to hide an attack",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Tampering",
+         "description": "Someone on the gateway deletes or edits logs to hide an attack. Before: 3 x 4 = 12 Medium. Now: 2 x 4 = 8 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Limit log writers, copy logs to another host. Status: Partly controlled. Separate log shipper account. Logs stay on one machine.",
+         "modelType": "STRIDE",
+         "number": 15,
+         "score": "8"
+        }
+       ],
+       "hasOpenThreats": true,
+       "isALog": true,
+       "storesCredentials": false,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesInventory": false
+      }
+     },
+     {
+      "id": "e9cb4dee-6c3c-54ce-864b-b98e29f8ff56",
+      "shape": "process",
+      "position": {
+       "x": 1100,
+       "y": 380
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P7 Log shipper and Node-RED"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P7 Log shipper and Node-RED",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "4b6db9f2-3391-5b66-a2e9-c4bd8f06d499",
+         "title": "TH-05 An attacker uses a service that does not need to be open",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Elevation of privilege",
+         "description": "An attacker uses a service that does not need to be open. Before: 4 x 4 = 16 High. Now: 3 x 4 = 12 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Firewall with default deny, close unused services. Status: Open. Eight ports answer from the laptop. The firewall is off. 155 packages have updates.",
+         "modelType": "STRIDE",
+         "number": 9,
+         "score": "12"
+        },
+        {
+         "id": "8eb3ceb1-7b5d-5245-9200-27babde1e8ad",
+         "title": "TH-05 An attacker uses a service that does not need to be open",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Information disclosure",
+         "description": "An attacker uses a service that does not need to be open. Before: 4 x 4 = 16 High. Now: 3 x 4 = 12 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Firewall with default deny, close unused services. Status: Open. Eight ports answer from the laptop. The firewall is off. 155 packages have updates.",
+         "modelType": "STRIDE",
+         "number": 10,
+         "score": "12"
+        },
+        {
+         "id": "2f7a5879-8c48-55eb-83bc-52ad167f3c4e",
+         "title": "TH-17 An attacker guesses the VM password over SSH",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Elevation of privilege",
+         "description": "An attacker guesses the VM password over SSH. Before: 3 x 5 = 15 High. Now: 2 x 5 = 10 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. SSH keys only, fail2ban, alert on guessing. Status: Partly controlled. Guessing alerted in 1 s and fail2ban runs. Password login is not turned off.",
+         "modelType": "STRIDE",
+         "number": 29,
+         "score": "10"
+        }
+       ],
+       "hasOpenThreats": true,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": false,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "5a129763-73fd-5f94-81c7-bf4fdcaa5f36",
+      "shape": "store",
+      "position": {
+       "x": 1300,
+       "y": 410
+      },
+      "size": {
+       "width": 160,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "D3 InfluxDB"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Store",
+       "name": "D3 InfluxDB",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "ed2ebdf6-9f28-5fa8-b18c-5ec72d6fab0e",
+         "title": "TH-11 Logs and readings are kept longer than needed",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Information disclosure",
+         "description": "Logs and readings are kept longer than needed. Before: 3 x 2 = 6 Low. Now: 3 x 2 = 6 Low. MTSFB code T-P-7.",
+         "mitigation": "Reduce. 30 day limit on every store. Status: Open. Set in InfluxDB only. Mobius limits by count. Logs have no rule.",
+         "modelType": "STRIDE",
+         "number": 18,
+         "score": "6"
+        }
+       ],
+       "hasOpenThreats": true,
+       "isALog": false,
+       "storesCredentials": false,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesInventory": false
+      }
+     },
+     {
+      "id": "874f1836-ba8b-5be6-8ca9-05eb010cbd11",
+      "shape": "process",
+      "position": {
+       "x": 1270,
+       "y": 600
+      },
+      "size": {
+       "width": 120,
+       "height": 120
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "P8 Grafana and live dashboard"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Process",
+       "name": "P8 Grafana and live dashboard",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "be62f836-08fa-5db7-a8a7-44fcb8cb714b",
+         "title": "TH-14 Anyone on the network opens the page and presses the attack buttons",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Information disclosure",
+         "description": "Anyone on the network opens the page and presses the attack buttons. Before: 3 x 4 = 12 Medium. Now: 3 x 4 = 12 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Add a login and HTTPS or limit it to the laptop. Status: Open. Port 8090 has no login. The buttons only refuse requests from other websites.",
+         "modelType": "STRIDE",
+         "number": 23,
+         "score": "12"
+        },
+        {
+         "id": "5f68492c-690c-5fdb-a9b3-143c74b5a334",
+         "title": "TH-14 Anyone on the network opens the page and presses the attack buttons",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Elevation of privilege",
+         "description": "Anyone on the network opens the page and presses the attack buttons. Before: 3 x 4 = 12 Medium. Now: 3 x 4 = 12 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Add a login and HTTPS or limit it to the laptop. Status: Open. Port 8090 has no login. The buttons only refuse requests from other websites.",
+         "modelType": "STRIDE",
+         "number": 24,
+         "score": "12"
+        }
+       ],
+       "hasOpenThreats": true,
+       "handlesCardPayment": false,
+       "handlesGoodsOrServices": false,
+       "isWebApplication": true,
+       "privilegeLevel": ""
+      }
+     },
+     {
+      "id": "48041027-3c99-5111-940d-5088f7ca609d",
+      "shape": "store",
+      "position": {
+       "x": 660,
+       "y": 640
+      },
+      "size": {
+       "width": 160,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "D5 Keys, CA, settings"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Store",
+       "name": "D5 Keys, CA, settings",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "f57eb9ce-8464-5e0b-9c38-b71aefaab711",
+         "title": "TH-06 Private keys or the CA key are copied from the gateway",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Information disclosure",
+         "description": "Private keys or the CA key are copied from the gateway. Before: 3 x 5 = 15 High. Now: 2 x 5 = 10 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. Restrict files, move the CA key away, encrypt backups. Status: Partly controlled. Files are owner only. The CA key is still on the gateway and is not encrypted.",
+         "modelType": "STRIDE",
+         "number": 11,
+         "score": "10"
+        }
+       ],
+       "hasOpenThreats": true,
+       "isALog": false,
+       "storesCredentials": true,
+       "isEncrypted": false,
+       "isSigned": false,
+       "storesInventory": false
+      }
+     },
+     {
+      "id": "73bb04f5-fe25-5260-bf8c-e0b466355566",
+      "shape": "actor",
+      "position": {
+       "x": 1250,
+       "y": 860
+      },
+      "size": {
+       "width": 190,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "E1 Operator (browser)"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Actor",
+       "name": "E1 Operator (browser)",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "providesAuthentication": false
+      }
+     },
+     {
+      "id": "78cba216-86a2-54ad-8d98-4e3695b41c6f",
+      "shape": "actor",
+      "position": {
+       "x": 650,
+       "y": 860
+      },
+      "size": {
+       "width": 190,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "E2 Administrator"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Actor",
+       "name": "E2 Administrator",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "1f62c0d8-4a1c-50c9-9956-52d74125b8f0",
+         "title": "TH-17 An attacker guesses the VM password over SSH",
+         "status": "Open",
+         "severity": "Medium",
+         "type": "Spoofing",
+         "description": "An attacker guesses the VM password over SSH. Before: 3 x 5 = 15 High. Now: 2 x 5 = 10 Medium. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. SSH keys only, fail2ban, alert on guessing. Status: Partly controlled. Guessing alerted in 1 s and fail2ban runs. Password login is not turned off.",
+         "modelType": "STRIDE",
+         "number": 28,
+         "score": "10"
+        },
+        {
+         "id": "30af3f69-a4d6-5c22-aecd-d098f9498682",
+         "title": "TH-18 An admin change cannot be traced because the group shares one account",
+         "status": "Open",
+         "severity": "Low",
+         "type": "Repudiation",
+         "description": "An admin change cannot be traced because the group shares one account. Before: 3 x 3 = 9 Low. Now: 3 x 3 = 9 Low. MTSFB code T-Sec-3.",
+         "mitigation": "Reduce. One named account per member and an auditor account. Status: Open. Only labadmin is used on the VM.",
+         "modelType": "STRIDE",
+         "number": 30,
+         "score": "9"
+        }
+       ],
+       "hasOpenThreats": true,
+       "providesAuthentication": false
+      }
+     },
+     {
+      "id": "407a1058-209a-56e0-aa0e-72d49544e58d",
+      "shape": "actor",
+      "position": {
+       "x": 90,
+       "y": 560
+      },
+      "size": {
+       "width": 190,
+       "height": 60
+      },
+      "zIndex": 2,
+      "attrs": {
+       "text": {
+        "text": "E3 Internet time server"
+       },
+       "body": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Actor",
+       "name": "E3 Internet time server",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "providesAuthentication": false
+      }
+     },
+     {
+      "id": "c57fc0ed-d20c-59ca-853a-cfbe27ece60f",
+      "shape": "flow",
+      "source": {
+       "cell": "4d2cabbb-75e5-58ac-a334-0f1667592e57"
+      },
+      "target": {
+       "cell": "5b808ead-9033-51b7-b224-cdeaa80cf382"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "Key and WiFi settings"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "Key and WiFi settings",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": ""
+      }
+     },
+     {
+      "id": "adc96ff5-533f-5c43-84ea-43abf42402a0",
+      "shape": "flow",
+      "source": {
+       "cell": "5b808ead-9033-51b7-b224-cdeaa80cf382"
+      },
+      "target": {
+       "cell": "ee9b053b-690f-5666-adaf-93e44e2853d7"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F1 MQTT with mutual TLS"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F1 MQTT with mutual TLS",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [
+        {
+         "id": "b1e6b37d-fbb0-5b32-8424-999800ce4f11",
+         "title": "TH-02 Someone on the WiFi reads or changes readings in transit",
+         "status": "Mitigated",
+         "severity": "Low",
+         "type": "Information disclosure",
+         "description": "Someone on the WiFi reads or changes readings in transit. Before: 4 x 3 = 12 Medium. Now: 1 x 3 = 3 Very Low. MTSFB code T-Sec-4.",
+         "mitigation": "Reduce. TLS 1.2 or 1.3 on 8883, plain MQTT closed. Status: Controlled. Gateway scan: old TLS refused, 1883 not open.",
+         "modelType": "STRIDE",
+         "number": 3,
+         "score": "3"
+        },
+        {
+         "id": "ca8cac0a-5e3b-5251-82cb-79e94d43bf2a",
+         "title": "TH-02 Someone on the WiFi reads or changes readings in transit",
+         "status": "Mitigated",
+         "severity": "Low",
+         "type": "Tampering",
+         "description": "Someone on the WiFi reads or changes readings in transit. Before: 4 x 3 = 12 Medium. Now: 1 x 3 = 3 Very Low. MTSFB code T-Sec-4.",
+         "mitigation": "Reduce. TLS 1.2 or 1.3 on 8883, plain MQTT closed. Status: Controlled. Gateway scan: old TLS refused, 1883 not open.",
+         "modelType": "STRIDE",
+         "number": 4,
+         "score": "3"
+        }
+       ],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": true,
+       "isPublicNetwork": true,
+       "protocol": "MQTT/TLS"
+      }
+     },
+     {
+      "id": "babcec01-6574-576d-8f05-96bc8675a139",
+      "shape": "flow",
+      "source": {
+       "cell": "ee9b053b-690f-5666-adaf-93e44e2853d7"
+      },
+      "target": {
+       "cell": "2ef1feb9-078e-57d3-b746-4e2ae01f22dc"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F2 same TLS bytes"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F2 same TLS bytes",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": true,
+       "isPublicNetwork": false,
+       "protocol": "MQTT/TLS"
+      }
+     },
+     {
+      "id": "ccb9ab05-5f01-5660-9fbf-e713d0e831ec",
+      "shape": "flow",
+      "source": {
+       "cell": "0c5abfb6-2322-5b4f-89e2-add1ea0952ba"
+      },
+      "target": {
+       "cell": "2ef1feb9-078e-57d3-b746-4e2ae01f22dc"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F3 MQTT with mutual TLS"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F3 MQTT with mutual TLS",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": true,
+       "isPublicNetwork": false,
+       "protocol": "MQTT/TLS"
+      }
+     },
+     {
+      "id": "67c55e11-4c37-5fc7-a4ff-7f71011ab9a3",
+      "shape": "flow",
+      "source": {
+       "cell": "2ef1feb9-078e-57d3-b746-4e2ae01f22dc"
+      },
+      "target": {
+       "cell": "8fbf330e-406d-573f-8238-f2208d15bf87"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F4 readings"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F4 readings",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": true,
+       "isPublicNetwork": false,
+       "protocol": "MQTT/TLS"
+      }
+     },
+     {
+      "id": "a0dbeaef-bb6f-583e-9d86-1150119de609",
+      "shape": "flow",
+      "source": {
+       "cell": "8fbf330e-406d-573f-8238-f2208d15bf87"
+      },
+      "target": {
+       "cell": "7c2b9495-d15c-5a2f-bf34-f1e16b3f82ce"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F5 HTTPS with client certificate"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F5 HTTPS with client certificate",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": true,
+       "isPublicNetwork": false,
+       "protocol": "HTTPS"
+      }
+     },
+     {
+      "id": "80e37adb-8592-5258-a353-5dabd571faf9",
+      "shape": "flow",
+      "source": {
+       "cell": "7c2b9495-d15c-5a2f-bf34-f1e16b3f82ce"
+      },
+      "target": {
+       "cell": "62f65b25-4947-5a2c-834c-023af3023db5"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F6 records"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F6 records",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": true,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "SQLite"
+      }
+     },
+     {
+      "id": "e50b5f34-379f-5850-9be1-fc9ff9185839",
+      "shape": "flow",
+      "source": {
+       "cell": "2ef1feb9-078e-57d3-b746-4e2ae01f22dc"
+      },
+      "target": {
+       "cell": "0217b6ef-ce92-50ff-bf92-13dd14863d54"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F7 broker log"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F7 broker log",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "file"
+      }
+     },
+     {
+      "id": "cb16507b-fc72-5efb-916a-6b781f5b1a28",
+      "shape": "flow",
+      "source": {
+       "cell": "7c2b9495-d15c-5a2f-bf34-f1e16b3f82ce"
+      },
+      "target": {
+       "cell": "0217b6ef-ce92-50ff-bf92-13dd14863d54"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F7 access log"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F7 access log",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "file"
+      }
+     },
+     {
+      "id": "0bbe9d23-9bdf-5e4b-b2e2-29ec1eecbf2d",
+      "shape": "flow",
+      "source": {
+       "cell": "0217b6ef-ce92-50ff-bf92-13dd14863d54"
+      },
+      "target": {
+       "cell": "e9cb4dee-6c3c-54ce-864b-b98e29f8ff56"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F8 log events"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F8 log events",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "file"
+      }
+     },
+     {
+      "id": "5645ba00-fc11-5a99-9647-39879ceea53a",
+      "shape": "flow",
+      "source": {
+       "cell": "e9cb4dee-6c3c-54ce-864b-b98e29f8ff56"
+      },
+      "target": {
+       "cell": "5a129763-73fd-5f94-81c7-bf4fdcaa5f36"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F9 metrics and alerts"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F9 metrics and alerts",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "HTTP"
+      }
+     },
+     {
+      "id": "7a2a3013-b740-5053-8051-e516b7337612",
+      "shape": "flow",
+      "source": {
+       "cell": "5a129763-73fd-5f94-81c7-bf4fdcaa5f36"
+      },
+      "target": {
+       "cell": "874f1836-ba8b-5be6-8ca9-05eb010cbd11"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F10 dashboard queries"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F10 dashboard queries",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "HTTP"
+      }
+     },
+     {
+      "id": "9bfb7d0c-4a36-5a57-8cd5-ab69b9cb95f9",
+      "shape": "flow",
+      "source": {
+       "cell": "7c2b9495-d15c-5a2f-bf34-f1e16b3f82ce"
+      },
+      "target": {
+       "cell": "e9cb4dee-6c3c-54ce-864b-b98e29f8ff56"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F11 rule change alert"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F11 rule change alert",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "HTTP"
+      }
+     },
+     {
+      "id": "9e5a137b-7f68-5eb1-9a22-284cdb251357",
+      "shape": "flow",
+      "source": {
+       "cell": "2ef1feb9-078e-57d3-b746-4e2ae01f22dc"
+      },
+      "target": {
+       "cell": "874f1836-ba8b-5be6-8ca9-05eb010cbd11"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F12 live readings and events"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F12 live readings and events",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": true,
+       "isPublicNetwork": false,
+       "protocol": "MQTT/TLS"
+      }
+     },
+     {
+      "id": "95163964-f1a1-5051-a799-9e0ea79dd06a",
+      "shape": "flow",
+      "source": {
+       "cell": "874f1836-ba8b-5be6-8ca9-05eb010cbd11"
+      },
+      "target": {
+       "cell": "73bb04f5-fe25-5260-bf8c-e0b466355566"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F13 dashboard pages"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F13 dashboard pages",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": true,
+       "isEncrypted": false,
+       "isPublicNetwork": false,
+       "protocol": "HTTP"
+      }
+     },
+     {
+      "id": "a09aa404-d98d-51c4-ae3e-1c360b4b041b",
+      "shape": "flow",
+      "source": {
+       "cell": "78cba216-86a2-54ad-8d98-4e3695b41c6f"
+      },
+      "target": {
+       "cell": "48041027-3c99-5111-940d-5088f7ca609d"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F14 SSH administration"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F14 SSH administration",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": true,
+       "isEncrypted": true,
+       "isPublicNetwork": false,
+       "protocol": "SSH"
+      }
+     },
+     {
+      "id": "f6f62cca-3b4a-5ebd-884d-d32bef1a6231",
+      "shape": "flow",
+      "source": {
+       "cell": "407a1058-209a-56e0-aa0e-72d49544e58d"
+      },
+      "target": {
+       "cell": "5b808ead-9033-51b7-b224-cdeaa80cf382"
+      },
+      "zIndex": 10,
+      "connector": "smooth",
+      "labels": [
+       {
+        "position": 0.5,
+        "attrs": {
+         "label": {
+          "text": "F15 time"
+         }
+        }
+       }
+      ],
+      "attrs": {
+       "line": {
+        "stroke": "#333333",
+        "strokeWidth": 1.5,
+        "targetMarker": {
+         "name": "block"
+        },
+        "sourceMarker": {
+         "name": ""
+        },
+        "strokeDasharray": ""
+       }
+      },
+      "data": {
+       "type": "tm.Flow",
+       "name": "F15 time",
+       "description": "",
+       "outOfScope": false,
+       "reasonOutOfScope": "",
+       "threats": [],
+       "hasOpenThreats": false,
+       "isBidirectional": false,
+       "isEncrypted": false,
+       "isPublicNetwork": true,
+       "protocol": "NTP"
+      }
+     }
+    ]
+   }
+  ],
+  "diagramTop": 1,
+  "reviewer": "",
+  "threatTop": 30
+ }
+}
